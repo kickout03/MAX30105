@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visual Circuit Diagram - Non-Invasive Lipid & Health Monitor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --border-color: #cbd5e1;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --primary: #0284c7;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding: 20px;
+            line-height: 1.5;
+        }
+
+        .header-bar {
+            max-width: 1220px;
+            margin: 0 auto 16px auto;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 14px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .header-title h1 {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .badge-style {
+            font-size: 0.72rem;
+            background: #e0f2fe;
+            color: #0369a1;
+            border: 1px solid #bae6fd;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: 'JetBrains Mono', monospace;
+            text-transform: uppercase;
+        }
+
+        .header-title p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: 1px solid var(--primary);
+            padding: 7px 14px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.84rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s;
+        }
+
+        .btn:hover { background-color: #0369a1; }
+
+        .btn-outline {
+            background-color: white;
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-outline:hover { background-color: #f1f5f9; }
+
+        /* Diagram Canvas */
+        .diagram-sheet {
+            max-width: 1220px;
+            margin: 0 auto 20px auto;
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 16px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.04);
+            overflow-x: auto;
+        }
+
+        .schematic-svg {
+            width: 100%;
+            height: auto;
+            min-width: 1100px;
+            display: block;
+        }
+
+        /* Color Code Legend Bar */
+        .legend-bar {
+            max-width: 1220px;
+            margin: 0 auto 20px auto;
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px 18px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            align-items: center;
+            font-size: 0.82rem;
+        }
+
+        .legend-title {
+            font-weight: 700;
+            color: var(--text-main);
+            text-transform: uppercase;
+            font-size: 0.76rem;
+            letter-spacing: 0.04em;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .wire-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+        }
+
+        /* Pin Matrix Table */
+        .table-container {
+            max-width: 1220px;
+            margin: 0 auto 30px auto;
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 18px 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .table-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: var(--text-main);
+        }
+
+        table.pin-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.86rem;
+            text-align: left;
+        }
+
+        table.pin-table th {
+            background-color: #f1f5f9;
+            color: #1e293b;
+            padding: 9px 12px;
+            font-weight: 700;
+            border: 1px solid #cbd5e1;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+        }
+
+        table.pin-table td {
+            padding: 8px 12px;
+            border: 1px solid #e2e8f0;
+            color: #1e293b;
+        }
+
+        table.pin-table tr:nth-child(even) { background-color: #f8fafc; }
+
+        code {
+            font-family: 'JetBrains Mono', monospace;
+            background: #f1f5f9;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #0369a1;
+        }
+
+        @media print {
+            body { background: white !important; padding: 0 !important; }
+            .header-bar, .btn-group { display: none !important; }
+            .diagram-sheet, .table-container, .legend-bar {
+                border: none !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+                margin-bottom: 12px !important;
+            }
+            @page { size: A4 landscape; margin: 8mm; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Actions -->
+    <div class="header-bar">
+        <div class="header-title">
+            <h1>Hardware Wiring Circuit Diagram <span class="badge-style">Pictorial Component View</span></h1>
+            <p>Non-Invasive Health Monitor &bull; Realistic Components (D32, MAX30105, MLX90614, Buttons, PAM8403 &amp; Speaker)</p>
+        </div>
+        <div class="btn-group">
+            <button class="btn btn-outline" onclick="window.print()">
+                <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                Print PDF
+            </button>
+            <button class="btn" onclick="downloadSVG()">
+                <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                Download SVG
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Visual Component SVG -->
+    <div class="diagram-sheet">
+        <svg id="schematic-svg" class="schematic-svg" viewBox="0 0 1180 730" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <!-- Drop shadow for realism -->
+                <filter id="part-shadow" x="-6%" y="-6%" width="112%" height="112%">
+                    <feDropShadow dx="1" dy="3" stdDeviation="4" flood-color="#000000" flood-opacity="0.12" />
+                </filter>
+                
+                <!-- Metallic Shield Gradient for ESP32 -->
+                <linearGradient id="shield-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#cbd5e1"/>
+                    <stop offset="50%" stop-color="#94a3b8"/>
+                    <stop offset="100%" stop-color="#cbd5e1"/>
+                </linearGradient>
+
+                <!-- TO-39 Metal Can Gradient for MLX90614 -->
+                <radialGradient id="to39-grad" cx="40%" cy="40%" r="60%">
+                    <stop offset="0%" stop-color="#f8fafc"/>
+                    <stop offset="60%" stop-color="#94a3b8"/>
+                    <stop offset="100%" stop-color="#475569"/>
+                </radialGradient>
+
+                <!-- Speaker Cone Radial Gradient -->
+                <radialGradient id="speaker-cone" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#0f172a"/>
+                    <stop offset="40%" stop-color="#1e293b"/>
+                    <stop offset="80%" stop-color="#334155"/>
+                    <stop offset="100%" stop-color="#64748b"/>
+                </radialGradient>
+            </defs>
+
+            <!-- Clean White Sheet Background -->
+            <rect width="100%" height="100%" fill="#ffffff" />
+            
+            <!-- Blueprint Outer Frame -->
+            <rect x="12" y="12" width="1156" height="706" rx="8" fill="none" stroke="#0f172a" stroke-width="2" />
+            <rect x="16" y="16" width="1148" height="698" rx="6" fill="none" stroke="#e2e8f0" stroke-width="1" />
+
+            <!-- Title Header -->
+            <text x="32" y="40" fill="#0f172a" font-family="'Inter', sans-serif" font-weight="800" font-size="15" letter-spacing="0.02em">PICTORIAL CIRCUIT WIRING DIAGRAM (COMPONENT VIEW)</text>
+            <text x="32" y="56" fill="#64748b" font-family="'Inter', sans-serif" font-size="11">Non-Invasive Health Monitor &bull; WEMOS LOLIN D32 &bull; MAX30105 Optical PPG &bull; MLX90614 IR &bull; PAM8403 &bull; Speaker</text>
+
+            <!-- ======================================================================= -->
+            <!-- 1. MAX30105 OPTICAL SENSOR BREAKOUT (Top Left) -->
+            <!-- ======================================================================= -->
+            <g transform="translate(45, 95)" filter="url(#part-shadow)">
+                <!-- Purple PCB Body -->
+                <rect width="215" height="175" rx="6" fill="#4c1d95" stroke="#2e1065" stroke-width="1.8" />
+                <rect x="3" y="3" width="209" height="169" rx="4" fill="none" stroke="#a78bfa" stroke-width="0.8" stroke-dasharray="4 2" />
+                
+                <!-- Silkscreen Header -->
+                <text x="107" y="24" fill="#ffffff" font-family="'Inter', sans-serif" font-weight="700" font-size="11" text-anchor="middle">MAX30105 SENSOR BREAKOUT</text>
+                <text x="107" y="38" fill="#ddd6fe" font-family="'JetBrains Mono', monospace" font-size="9" text-anchor="middle">I2C: 0x57 &bull; RED / IR / GREEN</text>
+
+                <!-- Central Sensor IC Package (5.6 x 3.3mm package drawn in scale) -->
+                <rect x="35" y="55" width="85" height="55" rx="4" fill="#18181b" stroke="#3f3f46" stroke-width="1.5" />
+                <!-- Glass Window -->
+                <rect x="42" y="62" width="71" height="41" rx="2" fill="#06b6d4" fill-opacity="0.25" stroke="#22d3ee" stroke-width="1" />
+                <!-- Internal optical elements: Red LED, IR LED, Photodiode -->
+                <circle cx="56" cy="74" r="5" fill="#ef4444" stroke="#991b1b" stroke-width="1" /> <!-- Red LED -->
+                <text x="56" y="77" fill="#ffffff" font-size="6" font-family="'Inter', sans-serif" text-anchor="middle">R</text>
+                
+                <circle cx="56" cy="90" r="5" fill="#881337" stroke="#4c0519" stroke-width="1" /> <!-- IR LED -->
+                <text x="56" y="93" fill="#ffffff" font-size="5.5" font-family="'Inter', sans-serif" text-anchor="middle">IR</text>
+
+                <!-- Internal Optical Barrier -->
+                <line x1="72" y1="62" x2="72" y2="103" stroke="#09090b" stroke-width="3" />
+
+                <!-- Photodiode Detector Area -->
+                <rect x="80" y="68" width="24" height="28" rx="2" fill="#1e293b" stroke="#64748b" stroke-width="1" />
+                <text x="92" y="84" fill="#94a3b8" font-size="6" font-family="'Inter', sans-serif" text-anchor="middle">PD</text>
+
+                <!-- Decoupling Capacitors drawn on breakout -->
+                <circle cx="48" cy="138" r="9" fill="#1e3a8a" stroke="#0f172a" stroke-width="1.2" /> <!-- 100uF Electrolytic -->
+                <circle cx="48" cy="138" r="3" fill="#cbd5e1" />
+                <text x="48" y="157" fill="#ddd6fe" font-family="'JetBrains Mono', monospace" font-size="7.5" text-anchor="middle">100µF</text>
+
+                <rect x="75" y="132" width="12" height="14" rx="2" fill="#d97706" stroke="#78350f" /> <!-- 100nF Ceramic -->
+                <text x="81" y="157" fill="#ddd6fe" font-family="'JetBrains Mono', monospace" font-size="7.5" text-anchor="middle">100nF</text>
+
+                <!-- Pin Header on Right Edge -->
+                <!-- Pin 1: VIN -->
+                <circle cx="215" cy="65" r="5" fill="#ffffff" stroke="#dc2626" stroke-width="2.5" />
+                <text x="202" y="69" fill="#ffffff" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="700" text-anchor="end">VIN (3.3V)</text>
+
+                <!-- Pin 2: GND -->
+                <circle cx="215" cy="92" r="5" fill="#ffffff" stroke="#0f172a" stroke-width="2.5" />
+                <text x="202" y="96" fill="#ffffff" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="700" text-anchor="end">GND</text>
+
+                <!-- Pin 3: SCL -->
+                <circle cx="215" cy="119" r="5" fill="#ffffff" stroke="#16a34a" stroke-width="2.5" />
+                <text x="202" y="123" fill="#ffffff" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="700" text-anchor="end">SCL</text>
+
+                <!-- Pin 4: SDA -->
+                <circle cx="215" cy="146" r="5" fill="#ffffff" stroke="#2563eb" stroke-width="2.5" />
+                <text x="202" y="150" fill="#ffffff" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="700" text-anchor="end">SDA</text>
+            </g>
+
+            <!-- ======================================================================= -->
+            <!-- 2. MLX90614 INFRARED TEMP SENSOR BREAKOUT (Bottom Left) -->
+            <!-- ======================================================================= -->
+            <g transform="translate(45, 360)" filter="url(#part-shadow)">
+                <!-- Blue PCB Body (GY-906) -->
+                <rect width="215" height="175" rx="6" fill="#1e3a8a" stroke="#172554" stroke-width="1.8" />
+                <rect x="3" y="3" width="209" height="169" rx="4" fill="none" stroke="#60a5fa" stroke-width="0.8" stroke-dasharray="4 2" />
+
+                <!-- Silkscreen Header -->
+                <text x="107" y="24" fill="#ffffff" font-family="'Inter', sans-serif" font-weight="700" font-size="11" text-anchor="middle">MLX90614 GY-906 BREAKOUT</text>
+                <text x="107" y="38" fill="#bfdbfe" font-family="'JetBrains Mono', monospace" font-size="9" text-anchor="middle">I2C: 0x5A &bull; NON-CONTACT IR</text>
+
+                <!-- Iconic TO-39 Metal Can Thermopile Sensor -->
+                <g transform="translate(75, 95)">
+                    <!-- Outer TO-39 metal flange -->
+                    <circle cx="0" cy="0" r="34" fill="url(#to39-grad)" stroke="#334155" stroke-width="1.5" />
+                    <circle cx="0" cy="0" r="28" fill="#94a3b8" stroke="#475569" stroke-width="1" />
+                    <!-- Optical Germanium Window in center -->
+                    <circle cx="0" cy="0" r="14" fill="#0f172a" stroke="#cbd5e1" stroke-width="1.5" />
+                    <circle cx="-3" cy="-3" r="4" fill="#38bdf8" fill-opacity="0.5" /> <!-- reflection highlight -->
+                    <!-- Metal orientation notch tab -->
+                    <path d="M 28 -8 L 36 -4 L 36 4 L 28 8 Z" fill="#94a3b8" stroke="#334155" stroke-width="1" />
+                </g>
+                <text x="75" y="148" fill="#bfdbfe" font-family="'JetBrains Mono', monospace" font-size="8.5" text-anchor="middle">TO-39 Metal Can</text>
+                <text x="75" y="160" fill="#93c5fd" font-family="'Inter', sans-serif" font-size="7.5" text-anchor="middle">17-bit Thermopile (0.02°C Res)</text>
+
+                <!-- Pin Header on Right Edge -->
+                <!-- Pin 1: VIN -->
+                <circle cx="215" cy="65" r="5" fill="#ffffff" stroke="#dc2626" stroke-width="2.5" />
+                <text x="202" y="69" fill="#ffffff" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="700" text-anchor="end">VIN (3.3V)</text>
+
+                <!-- Pin 2: GND -->
+                <circle cx="215" cy="92" r="5" fill="#ffffff" stroke="#0f172a" stroke-width="2.5" />
+                <text x="202" y="96" fill="#ffffff" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="700" text-anchor="end">GND</text>
+
+                <!-- Pin 3: SCL -->
+                <circle cx="215" cy="119" r="5" fill="#ffffff" stroke="#16a34a" stroke-width="2.5" />
+                <text x="202" y="123" fill="#ffffff" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="700" text-anchor="end">SCL</text>
+
+                <!-- Pin 4: SDA -->
+                <circle cx="215" cy="146" r="5" fill="#ffffff" stroke="#2563eb" stroke-width="2.5" />
+                <text x="202" y="150" fill="#ffffff" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="700" text-anchor="end">SDA</text>
+            </g>
+
+            <!-- ======================================================================= -->
+            <!-- 3. CENTRAL MICROCONTROLLER: WEMOS LOLIN D32 (ESP32) -->
+            <!-- ======================================================================= -->
+            <g transform="translate(380, 75)" filter="url(#part-shadow)">
+                <!-- Dark Matte Black PCB Body -->
+                <rect width="280" height="545" rx="8" fill="#181a1d" stroke="#000000" stroke-width="2" />
+
+                <!-- Antenna Substrate at Top with Gold Meander Pattern -->
+                <rect x="40" y="8" width="200" height="42" rx="4" fill="#0f1115" stroke="#262a30" />
+                <!-- Serpentine Inverted-F PCB Antenna Trace -->
+                <path d="M 60 40 L 60 18 L 85 18 L 85 36 L 110 36 L 110 18 L 135 18 L 135 36 L 160 36 L 160 18 L 195 18 L 195 40" fill="none" stroke="#eab308" stroke-width="2.2" stroke-linecap="round" />
+                <text x="140" y="46" fill="#eab308" font-family="'JetBrains Mono', monospace" font-size="8" font-weight="700" text-anchor="middle">2.4 GHz Wi-Fi ANTENNA</text>
+
+                <!-- ESP-WROOM-32 Metal RF Shield Can -->
+                <rect x="50" y="58" width="180" height="95" rx="4" fill="url(#shield-grad)" stroke="#475569" stroke-width="1.2" />
+                <text x="140" y="88" fill="#1e293b" font-family="'Inter', sans-serif" font-weight="800" font-size="13" text-anchor="middle">ESP-WROOM-32</text>
+                <text x="140" y="104" fill="#334155" font-family="'JetBrains Mono', monospace" font-size="8" text-anchor="middle">Espressif Dual-Core 240MHz</text>
+                <text x="140" y="118" fill="#0284c7" font-family="'JetBrains Mono', monospace" font-size="8" font-weight="700" text-anchor="middle">SoftAP: 192.168.4.1</text>
+                <circle cx="65" cy="72" r="3" fill="#cbd5e1" stroke="#475569" />
+
+                <!-- Micro-USB Metal Port at Bottom -->
+                <rect x="110" y="515" width="60" height="30" rx="3" fill="#cbd5e1" stroke="#64748b" stroke-width="1.2" />
+                <rect x="120" y="525" width="40" height="15" rx="2" fill="#0f172a" />
+                <text x="140" y="508" fill="#94a3b8" font-family="'JetBrains Mono', monospace" font-size="8" text-anchor="middle">USB / 5V IN</text>
+
+                <!-- ============= LEFT 1x16 FEMALE HEADER (JP1) ============= -->
+                <g transform="translate(10, 160)">
+                    <rect width="22" height="340" rx="3" fill="#090a0c" stroke="#262930" stroke-width="1" />
+                    
+                    <!-- Sockets and Labels -->
+                    <!-- Pin 1: 3V3 (y=15) -->
+                    <circle cx="11" cy="15" r="4" fill="#e2e8f0" stroke="#000" stroke-width="1" />
+                    <text x="36" y="19" fill="#ef4444" font-family="'JetBrains Mono', monospace" font-size="9.5" font-weight="700">3V3 [Power Out]</text>
+                    <circle cx="-10" cy="15" r="4.5" fill="#ffffff" stroke="#dc2626" stroke-width="2.5" />
+
+                    <!-- Pin 2: RST -->
+                    <circle cx="11" cy="37" r="4" fill="#475569" />
+                    <text x="36" y="41" fill="#64748b" font-family="'JetBrains Mono', monospace" font-size="8.5">RST</text>
+
+                    <!-- Pin 3: VP -->
+                    <circle cx="11" cy="59" r="4" fill="#475569" />
+                    <text x="36" y="63" fill="#64748b" font-family="'JetBrains Mono', monospace" font-size="8.5">VP (IO36)</text>
+
+                    <!-- Pin 4: VN -->
+                    <circle cx="11" cy="81" r="4" fill="#475569" />
+                    <text x="36" y="85" fill="#64748b" font-family="'JetBrains Mono', monospace" font-size="8.5">VN (IO39)</text>
+
+                    <!-- Pin 5: IO34 -->
+                    <circle cx="11" cy="103" r="4" fill="#475569" />
+                    <text x="36" y="107" fill="#64748b" font-family="'JetBrains Mono', monospace" font-size="8.5">IO34</text>
+
+                    <!-- Pin 6: IO32 -->
+                    <circle cx="11" cy="125" r="4" fill="#475569" />
+                    <text x="36" y="129" fill="#64748b" font-family="'JetBrains Mono', monospace" font-size="8.5">IO32</text>
+
+                    <!-- Pin 7: IO33 -->
+                    <circle cx="11" cy="147" r="4" fill="#475569" />
+                    <text x="36" y="151" fill="#64748b" font-family="'JetBrains Mono', monospace" font-size="8.5">IO33</text>
+
+                    <!-- Pin 8: IO25 -->
+                    <circle cx="11" cy="169" r="4" fill="#475569" />
+                    <text x="36" y="173" fill="#64748b" font-family="'JetBrains Mono', monospace" font-size="8.5">IO25</text>
+
+                    <!-- Pin 9: IO26 -->
+                    <circle cx="11" cy="191" r="4" fill="#475569" />
+                    <text x="36" y="195" fill="#64748b" font-family="'JetBrains Mono', monospace" font-size="8.5">IO26</text>
+
+                    <!-- Pin 10: IO27 (START BTN) -->
+                    <circle cx="11" cy="213" r="4" fill="#e2e8f0" stroke="#000" stroke-width="1" />
+                    <text x="36" y="217" fill="#c084fc" font-family="'JetBrains Mono', monospace" font-size="9" font-weight="700">IO27 [START BTN]</text>
+
+                    <!-- Pin 11: IO14 (AUDIO) -->
+                    <circle cx="11" cy="235" r="4" fill="#e2e8f0" stroke="#000" stroke-width="1" />
+                    <text x="36" y="239" fill="#f472b6" font-family="'JetBrains Mono', monospace" font-size="9" font-weight="700">IO14 [AUDIO PWM]</text>
+
+                    <!-- Pin 12: IO12 (SELECT BTN) -->
+                    <circle cx="11" cy="257" r="4" fill="#e2e8f0" stroke="#000" stroke-width="1" />
+                    <text x="36" y="261" fill="#fb923c" font-family="'JetBrains Mono', monospace" font-size="9" font-weight="700">IO12 [SELECT BTN]</text>
+
+                    <!-- Pin 13: IO13 -->
+                    <circle cx="11" cy="279" r="4" fill="#475569" />
+                    <text x="36" y="283" fill="#64748b" font-family="'JetBrains Mono', monospace" font-size="8.5">IO13</text>
+
+                    <!-- Pin 14: EN -->
+                    <circle cx="11" cy="301" r="4" fill="#475569" />
+                    <text x="36" y="305" fill="#64748b" font-family="'JetBrains Mono', monospace" font-size="8.5">EN</text>
+
+                    <!-- Pin 15: USB (5V Power In) -->
+                    <circle cx="11" cy="323" r="4" fill="#e2e8f0" stroke="#000" stroke-width="1" />
+                    <text x="36" y="327" fill="#f59e0b" font-family="'JetBrains Mono', monospace" font-size="9.5" font-weight="700">USB [5V IN]</text>
+                    <circle cx="-10" cy="323" r="4.5" fill="#ffffff" stroke="#d97706" stroke-width="2.5" />
+                </g>
+
+                <!-- ============= RIGHT 1x16 FEMALE HEADER (JP2) ============= -->
+                <g transform="translate(248, 160)">
+                    <rect width="22" height="340" rx="3" fill="#090a0c" stroke="#262930" stroke-width="1" />
+
+                    <!-- Pin 1: GND (y=15) -->
+                    <circle cx="11" cy="15" r="4" fill="#e2e8f0" stroke="#000" stroke-width="1" />
+                    <text x="-14" y="19" fill="#e2e8f0" font-family="'JetBrains Mono', monospace" font-size="9.5" font-weight="700" text-anchor="end">GND [Common]</text>
+                    <circle cx="32" cy="15" r="4.5" fill="#ffffff" stroke="#0f172a" stroke-width="2.5" />
+
+                    <!-- Pin 2: IO23 -->
+                    <circle cx="11" cy="37" r="4" fill="#475569" />
+                    <text x="-14" y="41" fill="#64748b" font-family="'JetBrains Mono', monospace" font-size="8.5" text-anchor="end">IO23</text>
+
+                    <!-- Pin 3: IO22 (SCL) -->
+                    <circle cx="11" cy="59" r="4" fill="#e2e8f0" stroke="#000" stroke-width="1" />
+                    <text x="-14" y="63" fill="#4ade80" font-family="'JetBrains Mono', monospace" font-size="9.5" font-weight="700" text-anchor="end">IO22 [I2C SCL]</text>
+                    <circle cx="32" cy="59" r="4.5" fill="#ffffff" stroke="#16a34a" stroke-width="2.5" />
+
+                    <!-- Pin 4: TX -->
+                    <circle cx="11" cy="81" r="4" fill="#475569" />
+                    <text x="-14" y="85" fill="#64748b" font-family="'JetBrains Mono', monospace" font-size="8.5" text-anchor="end">TX</text>
+
+                    <!-- Pin 5: RX -->
+                    <circle cx="11" cy="103" r="4" fill="#475569" />
+                    <text x="-14" y="107" fill="#64748b" font-family="'JetBrains Mono', monospace" font-size="8.5" text-anchor="end">RX</text>
+
+                    <!-- Pin 6: IO21 (SDA) -->
+                    <circle cx="11" cy="125" r="4" fill="#e2e8f0" stroke="#000" stroke-width="1" />
+                    <text x="-14" y="129" fill="#60a5fa" font-family="'JetBrains Mono', monospace" font-size="9.5" font-weight="700" text-anchor="end">IO21 [I2C SDA]</text>
+                    <circle cx="32" cy="125" r="4.5" fill="#ffffff" stroke="#2563eb" stroke-width="2.5" />
+
+                    <!-- Pins 7-15: Unused -->
+                    <circle cx="11" cy="147" r="4" fill="#475569" /><text x="-14" y="151" fill="#64748b" font-family="'JetBrains Mono', monospace" font-size="8.5" text-anchor="end">IO19</text>
+                    <circle cx="11" cy="169" r="4" fill="#475569" /><text x="-14" y="173" fill="#64748b" font-family="'JetBrains Mono', monospace" font-size="8.5" text-anchor="end">IO18</text>
+                    <circle cx="11" cy="191" r="4" fill="#475569" /><text x="-14" y="195" fill="#64748b" font-family="'JetBrains Mono', monospace" font-size="8.5" text-anchor="end">IO5</text>
+                    <circle cx="11" cy="213" r="4" fill="#475569" /><text x="-14" y="217" fill="#64748b" font-family="'JetBrains Mono', monospace" font-size="8.5" text-anchor="end">IO17</text>
+                    <circle cx="11" cy="235" r="4" fill="#475569" /><text x="-14" y="239" fill="#64748b" font-family="'JetBrains Mono', monospace" font-size="8.5" text-anchor="end">IO16</text>
+                    <circle cx="11" cy="257" r="4" fill="#475569" /><text x="-14" y="261" fill="#64748b" font-family="'JetBrains Mono', monospace" font-size="8.5" text-anchor="end">IO4</text>
+                    <circle cx="11" cy="279" r="4" fill="#475569" /><text x="-14" y="283" fill="#64748b" font-family="'JetBrains Mono', monospace" font-size="8.5" text-anchor="end">IO0</text>
+                    <circle cx="11" cy="301" r="4" fill="#475569" /><text x="-14" y="305" fill="#64748b" font-family="'JetBrains Mono', monospace" font-size="8.5" text-anchor="end">IO2</text>
+                    <circle cx="11" cy="323" r="4" fill="#475569" /><text x="-14" y="327" fill="#64748b" font-family="'JetBrains Mono', monospace" font-size="8.5" text-anchor="end">GND</text>
+                </g>
+
+                <!-- Board Model Label -->
+                <text x="140" y="495" fill="#ffffff" font-family="'Inter', sans-serif" font-weight="700" font-size="11" text-anchor="middle">WEMOS LOLIN D32</text>
+            </g>
+
+            <!-- ======================================================================= -->
+            <!-- 4. TACTILE PUSHBUTTONS (Top Right) -->
+            <!-- ======================================================================= -->
+            <!-- START Button (GPIO 27) -->
+            <g transform="translate(760, 95)" filter="url(#part-shadow)">
+                <!-- 6x6mm Switch Base Body -->
+                <rect width="180" height="74" rx="5" fill="#1e293b" stroke="#0f172a" stroke-width="1.5" />
+                <rect x="30" y="10" width="54" height="54" rx="3" fill="#334155" stroke="#475569" />
+                <!-- Round Red Actuator Button with 3D bevel -->
+                <circle cx="57" cy="37" r="18" fill="#e11d48" stroke="#9f1239" stroke-width="1.5" />
+                <circle cx="54" cy="34" r="14" fill="#f43f5e" />
+                
+                <!-- Solder Lead Terminals -->
+                <circle cx="0" cy="37" r="4.5" fill="#ffffff" stroke="#7c3aed" stroke-width="2.5" />
+                <text x="96" y="32" fill="#ffffff" font-family="'Inter', sans-serif" font-weight="700" font-size="10.5">START BUTTON</text>
+                <text x="96" y="47" fill="#c084fc" font-family="'JetBrains Mono', monospace" font-size="9">GPIO 27 &bull; Active LOW</text>
+
+                <circle cx="180" cy="37" r="4.5" fill="#ffffff" stroke="#0f172a" stroke-width="2.5" />
+                <text x="170" y="58" fill="#94a3b8" font-family="'JetBrains Mono', monospace" font-size="8" text-anchor="end">GND</text>
+            </g>
+
+            <!-- SELECT Button (GPIO 12) -->
+            <g transform="translate(760, 185)" filter="url(#part-shadow)">
+                <!-- 6x6mm Switch Base Body -->
+                <rect width="180" height="74" rx="5" fill="#1e293b" stroke="#0f172a" stroke-width="1.5" />
+                <rect x="30" y="10" width="54" height="54" rx="3" fill="#334155" stroke="#475569" />
+                <!-- Round Orange Actuator Button with 3D bevel -->
+                <circle cx="57" cy="37" r="18" fill="#ea580c" stroke="#9a3412" stroke-width="1.5" />
+                <circle cx="54" cy="34" r="14" fill="#fb923c" />
+                
+                <!-- Solder Lead Terminals -->
+                <circle cx="0" cy="37" r="4.5" fill="#ffffff" stroke="#d97706" stroke-width="2.5" />
+                <text x="96" y="32" fill="#ffffff" font-family="'Inter', sans-serif" font-weight="700" font-size="10.5">SELECT BUTTON</text>
+                <text x="96" y="47" fill="#fdba74" font-family="'JetBrains Mono', monospace" font-size="9">GPIO 12 &bull; Active LOW</text>
+
+                <circle cx="180" cy="37" r="4.5" fill="#ffffff" stroke="#0f172a" stroke-width="2.5" />
+                <text x="170" y="58" fill="#94a3b8" font-family="'JetBrains Mono', monospace" font-size="8" text-anchor="end">GND</text>
+            </g>
+
+            <!-- ======================================================================= -->
+            <!-- 5. PAM8403 CLASS-D AUDIO AMPLIFIER MODULE (Middle-Bottom Right) -->
+            <!-- ======================================================================= -->
+            <g transform="translate(740, 285)" filter="url(#part-shadow)">
+                <!-- Green FR4 PCB Module -->
+                <rect width="210" height="205" rx="6" fill="#15803d" stroke="#14532d" stroke-width="1.8" />
+                <rect x="3" y="3" width="204" height="199" rx="4" fill="none" stroke="#86efac" stroke-width="0.8" stroke-dasharray="4 2" />
+
+                <!-- Silkscreen Header -->
+                <text x="105" y="24" fill="#ffffff" font-family="'Inter', sans-serif" font-weight="700" font-size="11" text-anchor="middle">PAM8403 CLASS-D AMPLIFIER</text>
+                <text x="105" y="38" fill="#bbf7d0" font-family="'JetBrains Mono', monospace" font-size="8.5" text-anchor="middle">2x3W Stereo &bull; 5.0V Rail Powered</text>
+
+                <!-- Central PAM8403 SOP-16 Chip Graphic -->
+                <rect x="75" y="65" width="60" height="40" rx="2" fill="#18181b" stroke="#3f3f46" stroke-width="1.2" />
+                <!-- IC Pin Legs -->
+                <g stroke="#cbd5e1" stroke-width="1.2">
+                    <line x1="75" y1="72" x2="68" y2="72" /><line x1="75" y1="80" x2="68" y2="80" />
+                    <line x1="75" y1="88" x2="68" y2="88" /><line x1="75" y1="96" x2="68" y2="96" />
+                    <line x1="135" y1="72" x2="142" y2="72" /><line x1="135" y1="80" x2="142" y2="80" />
+                    <line x1="135" y1="88" x2="142" y2="88" /><line x1="135" y1="96" x2="142" y2="96" />
+                </g>
+                <text x="105" y="89" fill="#ffffff" font-family="'JetBrains Mono', monospace" font-size="7.5" font-weight="700" text-anchor="middle">PAM8403</text>
+
+                <!-- Series Resistor R3 (1kΩ) Drawn on Input Trace -->
+                <g transform="translate(18, 55)">
+                    <!-- Resistor Lead Lines -->
+                    <line x1="-18" y1="0" x2="35" y2="0" stroke="#c026d3" stroke-width="2" />
+                    <!-- Tan Body -->
+                    <rect x="2" y="-6" width="24" height="12" rx="3" fill="#d4b483" stroke="#8c6d37" stroke-width="0.8" />
+                    <!-- Color bands: Brown (1), Black (0), Red (x100), Gold (5%) -->
+                    <rect x="6" y="-6" width="2" height="12" fill="#78350f" />
+                    <rect x="11" y="-6" width="2" height="12" fill="#000000" />
+                    <rect x="16" y="-6" width="2" height="12" fill="#dc2626" />
+                    <rect x="21" y="-6" width="2" height="12" fill="#eab308" />
+                    <text x="14" y="16" fill="#fbcfe8" font-family="'JetBrains Mono', monospace" font-size="7.5" font-weight="700" text-anchor="middle">R3: 1kΩ</text>
+                </g>
+
+                <!-- Left Input Terminals -->
+                <circle cx="0" cy="55" r="4.5" fill="#ffffff" stroke="#c026d3" stroke-width="2.5" />
+                <text x="44" y="44" fill="#ffffff" font-family="'JetBrains Mono', monospace" font-size="9" font-weight="700">L_IN (Audio)</text>
+
+                <circle cx="0" cy="115" r="4.5" fill="#ffffff" stroke="#d97706" stroke-width="2.5" />
+                <text x="14" y="119" fill="#ffffff" font-family="'JetBrains Mono', monospace" font-size="9" font-weight="700">+5V (VCC)</text>
+
+                <circle cx="0" cy="155" r="4.5" fill="#ffffff" stroke="#0f172a" stroke-width="2.5" />
+                <text x="14" y="159" fill="#ffffff" font-family="'JetBrains Mono', monospace" font-size="9" font-weight="700">GND</text>
+
+                <!-- Right Speaker Output Terminals -->
+                <circle cx="210" cy="80" r="4.5" fill="#ffffff" stroke="#0284c7" stroke-width="2.5" />
+                <text x="198" y="84" fill="#ffffff" font-family="'JetBrains Mono', monospace" font-size="9.5" font-weight="700" text-anchor="end">OUT + (L+)</text>
+
+                <circle cx="210" cy="130" r="4.5" fill="#ffffff" stroke="#0284c7" stroke-width="2.5" />
+                <text x="198" y="134" fill="#ffffff" font-family="'JetBrains Mono', monospace" font-size="9.5" font-weight="700" text-anchor="end">OUT - (L-)</text>
+
+                <!-- Bridge-Tied Load (BTL) Warning Note -->
+                <rect x="12" y="172" width="186" height="24" rx="3" fill="#14532d" />
+                <text x="105" y="187" fill="#bbf7d0" font-family="'Inter', sans-serif" font-size="8" font-weight="600" text-anchor="middle">BTL Output: Do NOT connect OUT- to GND</text>
+            </g>
+
+            <!-- ======================================================================= -->
+            <!-- 6. MINI SPEAKER (8Ω 0.5W–3W) (Far Right) -->
+            <!-- ======================================================================= -->
+            <g transform="translate(1005, 320)" filter="url(#part-shadow)">
+                <rect width="125" height="150" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
+                
+                <!-- Circular Speaker Cone Graphic -->
+                <g transform="translate(62, 65)">
+                    <!-- Outer Metal Rim -->
+                    <circle cx="0" cy="0" r="46" fill="#64748b" stroke="#334155" stroke-width="2" />
+                    <!-- Corrugated Diaphragm Cone -->
+                    <circle cx="0" cy="0" r="40" fill="url(#speaker-cone)" />
+                    <circle cx="0" cy="0" r="28" fill="none" stroke="#475569" stroke-width="1.2" stroke-dasharray="3 2" />
+                    <circle cx="0" cy="0" r="18" fill="none" stroke="#475569" stroke-width="1.2" />
+                    <!-- Center Dust Cap -->
+                    <circle cx="0" cy="0" r="10" fill="#0f172a" stroke="#1e293b" stroke-width="1.5" />
+                </g>
+
+                <!-- Speaker Terminals (Left Edge) -->
+                <circle cx="0" cy="45" r="4.5" fill="#ffffff" stroke="#0284c7" stroke-width="2.5" />
+                <text x="12" y="49" fill="#0284c7" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="800">(+)</text>
+
+                <circle cx="0" cy="100" r="4.5" fill="#ffffff" stroke="#0284c7" stroke-width="2.5" />
+                <text x="12" y="104" fill="#0284c7" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="800">(-)</text>
+
+                <text x="62" y="130" fill="#0f172a" font-family="'Inter', sans-serif" font-weight="700" font-size="9.5" text-anchor="middle">MINI SPEAKER</text>
+                <text x="62" y="142" fill="#64748b" font-family="'JetBrains Mono', monospace" font-size="8.5" text-anchor="middle">8Ω 0.5W - 3W</text>
+            </g>
+
+            <!-- ======================================================================= -->
+            <!-- WIRING BUS TRACES (Orthogonal, Color-Coded & Clean) -->
+            <!-- ======================================================================= -->
+
+            <!-- 1. +3.3V POWER WIRE (Red Line) -->
+            <!-- From D32 Pin 3V3 (370, 175) to Left Sensors -->
+            <path d="M 370 175 L 290 175 L 290 160 L 260 160" fill="none" stroke="#dc2626" stroke-width="2.4" /> <!-- To MAX30105 VIN -->
+            <path d="M 290 175 L 290 425 L 260 425" fill="none" stroke="#dc2626" stroke-width="2.4" /> <!-- To MLX90614 VIN -->
+            <circle cx="290" cy="175" r="4" fill="#dc2626" />
+
+            <!-- 2. COMMON GROUND WIRE (Black Line) -->
+            <!-- Left Side GND: From D32 Pin GND (660, 175) -->
+            <path d="M 660 175 L 700 175 L 700 35 L 275 35 L 275 187 L 260 187" fill="none" stroke="#0f172a" stroke-width="2.6" /> <!-- To MAX30105 GND -->
+            <path d="M 275 187 L 275 452 L 260 452" fill="none" stroke="#0f172a" stroke-width="2.6" /> <!-- To MLX90614 GND -->
+            <circle cx="275" cy="187" r="4" fill="#0f172a" />
+
+            <!-- Right Side GND: From (700, 175) down to Buttons and PAM8403 -->
+            <path d="M 700 175 L 700 655 L 970 655 L 970 132 L 940 132" fill="none" stroke="#0f172a" stroke-width="2.4" /> <!-- To START Btn GND -->
+            <path d="M 970 222 L 940 222" fill="none" stroke="#0f172a" stroke-width="2.4" /> <!-- To SELECT Btn GND -->
+            <path d="M 970 440 L 740 440" fill="none" stroke="#0f172a" stroke-width="2.4" /> <!-- To PAM8403 GND -->
+            <circle cx="700" cy="175" r="4" fill="#0f172a" />
+            <circle cx="970" cy="222" r="3.5" fill="#0f172a" />
+            <circle cx="970" cy="440" r="3.5" fill="#0f172a" />
+
+            <!-- 3. +5.0V POWER SUPPLY RAIL (Amber Line) -->
+            <!-- External 5V into D32 USB pin (370, 483) and PAM8403 VCC (740, 400) -->
+            <path d="M 310 483 L 370 483" fill="none" stroke="#d97706" stroke-width="2.4" stroke-dasharray="6 3" />
+            <text x="300" y="487" fill="#b45309" font-family="'JetBrains Mono', monospace" font-size="9" font-weight="700" text-anchor="end">+5V DC (USB/Buck)</text>
+            <path d="M 370 483 L 340 483 L 340 635 L 715 635 L 715 400 L 740 400" fill="none" stroke="#d97706" stroke-width="2.4" stroke-dasharray="6 3" />
+            <circle cx="340" cy="483" r="3.5" fill="#d97706" />
+
+            <!-- 4. I2C SDA WIRE (Blue Line) -->
+            <!-- From D32 Pin IO21 (660, 285) to Left Sensors (Route around bottom) -->
+            <path d="M 660 285 L 685 285 L 685 615 L 245 615 L 245 241 L 260 241" fill="none" stroke="#2563eb" stroke-width="2.4" /> <!-- To MAX30105 SDA -->
+            <path d="M 245 506 L 260 506" fill="none" stroke="#2563eb" stroke-width="2.4" /> <!-- To MLX90614 SDA -->
+            <circle cx="245" cy="506" r="4" fill="#2563eb" />
+
+            <!-- 5. I2C SCL WIRE (Green Line) -->
+            <!-- From D32 Pin IO22 (660, 219) to Left Sensors -->
+            <path d="M 660 219 L 675 219 L 675 595 L 230 595 L 230 214 L 260 214" fill="none" stroke="#16a34a" stroke-width="2.4" /> <!-- To MAX30105 SCL -->
+            <path d="M 230 479 L 260 479" fill="none" stroke="#16a34a" stroke-width="2.4" /> <!-- To MLX90614 SCL -->
+            <circle cx="230" cy="479" r="4" fill="#16a34a" />
+
+            <!-- 6. START BUTTON WIRE (Purple Line) -->
+            <!-- From D32 Pin IO27 (370, 373) across inside/top to START Btn (760, 132) -->
+            <path d="M 370 373 L 355 373 L 355 575 L 725 575 L 725 132 L 760 132" fill="none" stroke="#7c3aed" stroke-width="2.4" />
+
+            <!-- 7. SELECT BUTTON WIRE (Orange Line) -->
+            <!-- From D32 Pin IO12 (370, 417) to SELECT Btn (760, 222) -->
+            <path d="M 370 417 L 360 417 L 360 555 L 735 555 L 735 222 L 760 222" fill="none" stroke="#ea580c" stroke-width="2.4" />
+
+            <!-- 8. AUDIO PWM SIGNAL (Magenta Line) -->
+            <!-- From D32 Pin IO14 (370, 395) to PAM8403 L_IN (740, 340) -->
+            <path d="M 370 395 L 365 395 L 365 535 L 730 535 L 730 340 L 740 340" fill="none" stroke="#c026d3" stroke-width="2.4" />
+
+            <!-- 9. SPEAKER DIFFERENTIAL OUTPUT WIRES (Teal Lines) -->
+            <!-- PAM8403 OUT+ to Speaker (+) -->
+            <path d="M 950 365 L 1005 365" fill="none" stroke="#0284c7" stroke-width="2.4" />
+            <!-- PAM8403 OUT- to Speaker (-) -->
+            <path d="M 950 415 L 1005 415" fill="none" stroke="#0284c7" stroke-width="2.4" />
+
+            <!-- Engineering Title Block (Bottom-Right) -->
+            <g transform="translate(810, 575)">
+                <rect width="335" height="85" fill="#ffffff" stroke="#0f172a" stroke-width="1.5" />
+                <line x1="0" y1="28" x2="335" y2="28" stroke="#0f172a" stroke-width="1" />
+                <line x1="0" y1="56" x2="335" y2="56" stroke="#0f172a" stroke-width="1" />
+                <line x1="220" y1="28" x2="220" y2="85" stroke="#0f172a" stroke-width="1" />
+
+                <text x="12" y="19" fill="#0f172a" font-family="'Inter', sans-serif" font-weight="700" font-size="10">TITLE: PICTORIAL COMPONENT CIRCUIT DIAGRAM</text>
+                <text x="12" y="46" fill="#475569" font-family="'JetBrains Mono', monospace" font-size="8.5">PLATFORM: WEMOS LOLIN D32</text>
+                <text x="230" y="46" fill="#475569" font-family="'JetBrains Mono', monospace" font-size="8.5">REV: 2.0 (PICTORIAL)</text>
+                <text x="12" y="74" fill="#475569" font-family="'JetBrains Mono', monospace" font-size="8.5">AUTHORS: DHRUV &bull; RISHABH &bull; AADITYA</text>
+                <text x="230" y="74" fill="#475569" font-family="'JetBrains Mono', monospace" font-size="8.5">SHEET: 1 OF 1</text>
+            </g>
+
+        </svg>
+    </div>
+
+    <!-- Wire Color Legend Bar -->
+    <div class="legend-bar">
+        <span class="legend-title">Wire Color Code:</span>
+        <div class="legend-item">
+            <div class="wire-dot" style="background: #dc2626;"></div>
+            <span>+3.3V Power Rail (Pin 3V3)</span>
+        </div>
+        <div class="legend-item">
+            <div class="wire-dot" style="background: #d97706;"></div>
+            <span>+5.0V Power (PAM8403 &amp; D32 USB Pin)</span>
+        </div>
+        <div class="legend-item">
+            <div class="wire-dot" style="background: #0f172a;"></div>
+            <span>Common Ground (GND)</span>
+        </div>
+        <div class="legend-item">
+            <div class="wire-dot" style="background: #2563eb;"></div>
+            <span>Shared I2C SDA (GPIO 21)</span>
+        </div>
+        <div class="legend-item">
+            <div class="wire-dot" style="background: #16a34a;"></div>
+            <span>Shared I2C SCL (GPIO 22)</span>
+        </div>
+        <div class="legend-item">
+            <div class="wire-dot" style="background: #7c3aed;"></div>
+            <span>START Button (GPIO 27)</span>
+        </div>
+        <div class="legend-item">
+            <div class="wire-dot" style="background: #ea580c;"></div>
+            <span>SELECT Button (GPIO 12)</span>
+        </div>
+        <div class="legend-item">
+            <div class="wire-dot" style="background: #c026d3;"></div>
+            <span>Audio PWM (GPIO 14 &rarr; PAM8403)</span>
+        </div>
+        <div class="legend-item">
+            <div class="wire-dot" style="background: #0284c7;"></div>
+            <span>Speaker Differential Lines</span>
+        </div>
+    </div>
+
+    <!-- Pin Connection Matrix Table -->
+    <div class="table-container">
+        <h2 class="table-title">Component-to-Board Interconnection Matrix</h2>
+        <table class="pin-table">
+            <thead>
+                <tr>
+                    <th>Hardware Component</th>
+                    <th>Module Pin</th>
+                    <th>D32 Board Pin &amp; Header</th>
+                    <th>Wire Color</th>
+                    <th>Functional Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- MAX30105 -->
+                <tr>
+                    <td><strong>MAX30105 (Optical PPG)</strong></td>
+                    <td><code>VIN</code></td>
+                    <td><code>3V3</code> (JP1 Pin 1)</td>
+                    <td><strong style="color: #dc2626;">Red</strong></td>
+                    <td>3.3V DC logic power rail</td>
+                </tr>
+                <tr>
+                    <td><strong>MAX30105 (Optical PPG)</strong></td>
+                    <td><code>GND</code></td>
+                    <td><code>GND</code> (JP2 Pin 1)</td>
+                    <td><strong style="color: #0f172a;">Black</strong></td>
+                    <td>Common system reference ground</td>
+                </tr>
+                <tr>
+                    <td><strong>MAX30105 (Optical PPG)</strong></td>
+                    <td><code>SDA</code></td>
+                    <td><code>IO21</code> (JP2 Pin 6)</td>
+                    <td><strong style="color: #2563eb;">Blue</strong></td>
+                    <td>Shared bidirectional I2C data bus (Address <code>0x57</code>)</td>
+                </tr>
+                <tr>
+                    <td><strong>MAX30105 (Optical PPG)</strong></td>
+                    <td><code>SCL</code></td>
+                    <td><code>IO22</code> (JP2 Pin 3)</td>
+                    <td><strong style="color: #16a34a;">Green</strong></td>
+                    <td>Shared I2C clock line (100 kHz standard mode)</td>
+                </tr>
+
+                <!-- MLX90614 -->
+                <tr>
+                    <td><strong>MLX90614 (IR Body Temp)</strong></td>
+                    <td><code>VIN</code></td>
+                    <td><code>3V3</code> (JP1 Pin 1)</td>
+                    <td><strong style="color: #dc2626;">Red</strong></td>
+                    <td>3.3V DC logic power rail</td>
+                </tr>
+                <tr>
+                    <td><strong>MLX90614 (IR Body Temp)</strong></td>
+                    <td><code>GND</code></td>
+                    <td><code>GND</code> (JP2 Pin 1)</td>
+                    <td><strong style="color: #0f172a;">Black</strong></td>
+                    <td>Common system reference ground</td>
+                </tr>
+                <tr>
+                    <td><strong>MLX90614 (IR Body Temp)</strong></td>
+                    <td><code>SDA</code></td>
+                    <td><code>IO21</code> (JP2 Pin 6)</td>
+                    <td><strong style="color: #2563eb;">Blue</strong></td>
+                    <td>Shared bidirectional I2C data bus (Address <code>0x5A</code>)</td>
+                </tr>
+                <tr>
+                    <td><strong>MLX90614 (IR Body Temp)</strong></td>
+                    <td><code>SCL</code></td>
+                    <td><code>IO22</code> (JP2 Pin 3)</td>
+                    <td><strong style="color: #16a34a;">Green</strong></td>
+                    <td>Shared I2C clock line (100 kHz standard mode)</td>
+                </tr>
+
+                <!-- PAM8403 Amplifier -->
+                <tr>
+                    <td><strong>PAM8403 Audio Amp</strong></td>
+                    <td><code>L_IN</code> (Audio In)</td>
+                    <td><code>IO14</code> (JP1 Pin 11)</td>
+                    <td><strong style="color: #c026d3;">Magenta</strong></td>
+                    <td>PWM square-wave tone via R3 (1kΩ series resistor)</td>
+                </tr>
+                <tr>
+                    <td><strong>PAM8403 Audio Amp</strong></td>
+                    <td><code>+5V / VCC</code></td>
+                    <td><code>USB</code> (JP1 Pin 15 / 5V)</td>
+                    <td><strong style="color: #d97706;">Amber</strong></td>
+                    <td>5.0V DC supply input for power amplifier stage</td>
+                </tr>
+                <tr>
+                    <td><strong>PAM8403 Audio Amp</strong></td>
+                    <td><code>GND</code></td>
+                    <td><code>GND</code> (JP2 Pin 1)</td>
+                    <td><strong style="color: #0f172a;">Black</strong></td>
+                    <td>Common system reference ground</td>
+                </tr>
+                <tr>
+                    <td><strong>PAM8403 Audio Amp</strong></td>
+                    <td><code>OUT +</code></td>
+                    <td>Speaker <code>(+)</code> Terminal</td>
+                    <td><strong style="color: #0284c7;">Teal</strong></td>
+                    <td>Bridge-Tied Load (BTL) speaker differential (+)</td>
+                </tr>
+                <tr>
+                    <td><strong>PAM8403 Audio Amp</strong></td>
+                    <td><code>OUT -</code></td>
+                    <td>Speaker <code>(-)</code> Terminal</td>
+                    <td><strong style="color: #0284c7;">Teal</strong></td>
+                    <td>Bridge-Tied Load (BTL) speaker differential (-) &bull; <em>Never connect to GND</em></td>
+                </tr>
+
+                <!-- Speaker -->
+                <tr>
+                    <td><strong>Mini Speaker (8Ω)</strong></td>
+                    <td><code>(+)</code> and <code>(-)</code></td>
+                    <td>PAM8403 <code>OUT+ / -</code></td>
+                    <td><strong style="color: #0284c7;">Teal</strong></td>
+                    <td>8Ω 0.5W–3W speaker for audible micro-beeps</td>
+                </tr>
+
+                <!-- START Button -->
+                <tr>
+                    <td><strong>START Pushbutton</strong></td>
+                    <td>Pin 1</td>
+                    <td><code>IO27</code> (JP1 Pin 10)</td>
+                    <td><strong style="color: #7c3aed;">Purple</strong></td>
+                    <td>Digital input (`INPUT_PULLUP`), active LOW (Confirm/Run)</td>
+                </tr>
+                <tr>
+                    <td><strong>START Pushbutton</strong></td>
+                    <td>Pin 2</td>
+                    <td><code>GND</code></td>
+                    <td><strong style="color: #0f172a;">Black</strong></td>
+                    <td>Connects to Ground when pressed</td>
+                </tr>
+
+                <!-- SELECT Button -->
+                <tr>
+                    <td><strong>SELECT Pushbutton</strong></td>
+                    <td>Pin 1</td>
+                    <td><code>IO12</code> (JP1 Pin 12)</td>
+                    <td><strong style="color: #ea580c;">Orange</strong></td>
+                    <td>Digital input (`INPUT_PULLUP`), active LOW (Cycle options)</td>
+                </tr>
+                <tr>
+                    <td><strong>SELECT Pushbutton</strong></td>
+                    <td>Pin 2</td>
+                    <td><code>GND</code></td>
+                    <td><strong style="color: #0f172a;">Black</strong></td>
+                    <td>Connects to Ground when pressed</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        function downloadSVG() {
+            const svgElement = document.getElementById('schematic-svg');
+            const serializer = new XMLSerializer();
+            let source = serializer.serializeToString(svgElement);
+            
+            if(!source.match(/^<svg[^>]+xmlns="http\:\/\/www\.w3\.org\/2000\/svg"/)){
+                source = source.replace(/^<svg/, '<svg xmlns="http://www.w3.org/2000/svg"');
+            }
+            if(!source.match(/^<svg[^>]+xmlns\:xlink="http\:\/\/www\.w3\.org\/1999\/xlink"/)){
+                source = source.replace(/^<svg/, '<svg xmlns:xlink="http://www.w3.org/1999/xlink"');
+            }
+
+            source = '<?xml version="1.0" standalone="no"?>\r\n' + source;
+            const url = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(source);
+            
+            const downloadLink = document.createElement("a");
+            downloadLink.href = url;
+            downloadLink.download = "pictorial_circuit_diagram.svg";
+            document.body.appendChild(downloadLink);
+            downloadLink.click();
+            document.body.removeChild(downloadLink);
+        }
+    </script>
+</body>
+</html>

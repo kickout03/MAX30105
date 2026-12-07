@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clinical Health Telemetry Dashboard (Dispensary Calibration)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    body { background: #f8fafc; color: #0f172a; padding: 18px 14px; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
+    
+    /* Single Color Theme: Clinical Navy/Blue (#1d4ed8) */
+    .app-bar { width: 100%; max-width: 520px; text-align: center; margin-bottom: 12px; padding: 14px 12px; background: #ffffff; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); border: 1px solid #e2e8f0; border-top: 4px solid #1d4ed8; }
+    .badge-app { display: inline-block; font-size: 0.65rem; font-weight: 800; letter-spacing: 0.08em; background: #eff6ff; color: #1d4ed8; padding: 3px 8px; border-radius: 10px; margin-bottom: 4px; border: 1px solid #bfdbfe; }
+    .app-bar h1 { font-size: 1.2rem; color: #0f172a; font-weight: 800; }
+    .app-bar p { font-size: 0.75rem; color: #64748b; margin-top: 2px; }
+    
+    .panel { width: 100%; max-width: 520px; background: #ffffff; border-radius: 12px; padding: 14px; border: 1px solid #e2e8f0; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+    .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid #f1f5f9; }
+    .panel-title { font-size: 0.8rem; color: #1d4ed8; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; display: flex; align-items: center; gap: 6px; }
+    
+    /* Form Inputs */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .form-group { display: flex; flex-direction: column; gap: 3px; }
+    .form-group.full { grid-column: span 2; }
+    .form-label { font-size: 0.7rem; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 0.02em; }
+    .form-input { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.85rem; font-weight: 600; color: #0f172a; background: #ffffff; outline: none; transition: border-color 0.2s; }
+    .form-input:focus { border-color: #1d4ed8; box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.15); }
+    
+    .lab-box { margin-top: 8px; padding: 8px 10px; background: #f8fafc; border-radius: 8px; border: 1px dashed #cbd5e1; }
+    .lab-box summary { font-size: 0.72rem; font-weight: 700; color: #1d4ed8; cursor: pointer; }
+    
+    /* Buttons */
+    .btn-group { width: 100%; max-width: 520px; display: flex; gap: 8px; margin-bottom: 12px; }
+    .btn-action { flex: 2; background: #1d4ed8; color: #ffffff; border: none; padding: 12px 8px; border-radius: 8px; font-size: 0.9rem; font-weight: 700; cursor: pointer; box-shadow: 0 2px 6px rgba(29, 78, 216, 0.25); text-transform: uppercase; letter-spacing: 0.02em; }
+    .btn-save { flex: 1.2; background: #0f172a; color: #ffffff; border: none; padding: 12px 8px; border-radius: 8px; font-size: 0.82rem; font-weight: 700; cursor: pointer; box-shadow: 0 2px 4px rgba(15, 23, 42, 0.2); text-transform: uppercase; }
+    .btn-reset { flex: 1; background: #ffffff; color: #475569; border: 1px solid #cbd5e1; padding: 12px 8px; border-radius: 8px; font-size: 0.82rem; font-weight: 700; cursor: pointer; text-transform: uppercase; }
+    .btn-action:active, .btn-save:active, .btn-reset:active { transform: scale(0.98); }
+    
+    /* Result Cards */
+    .card-grid { width: 100%; max-width: 520px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .card { background: #ffffff; border-radius: 10px; padding: 12px 10px; border: 1px solid #e2e8f0; border-top: 3px solid #1d4ed8; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,0.03); }
+    .card-title { font-size: 0.7rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.04em; font-weight: 700; margin-bottom: 3px; }
+    .card-val { font-size: 1.5rem; font-weight: 800; color: #0f172a; }
+    .card-unit { font-size: 0.7rem; color: #64748b; margin-left: 2px; font-weight: 600; }
+    .badge { display: inline-block; margin-top: 5px; padding: 2px 8px; border-radius: 10px; font-size: 0.65rem; font-weight: 700; text-transform: uppercase; background: #eff6ff; color: #1d4ed8; }
+    .badge-alert { background: #fee2e2; color: #b91c1c; }
+    .badge-warn { background: #fef3c7; color: #b45309; }
+    
+    /* Health Meter */
+    .meter-panel { width: 100%; max-width: 520px; background: #ffffff; border-radius: 12px; padding: 16px 14px 10px; border: 1px solid #e2e8f0; margin-bottom: 12px; text-align: center; }
+    .gauge-svg-wrap { position: relative; width: 220px; height: 125px; margin: 0 auto; }
+    .gauge-svg { width: 100%; height: 100%; }
+    .gauge-needle { transition: transform 1s cubic-bezier(0.34, 1.25, 0.64, 1); transform-origin: 140px 140px; }
+    .meter-score { font-size: 2.1rem; font-weight: 900; color: #0f172a; margin-top: -6px; line-height: 1; }
+    .meter-score-label { font-size: 0.78rem; font-weight: 700; margin-top: 3px; text-transform: uppercase; color: #64748b; }
+    
+    /* Sensor Table (Monospace / Clear layout) */
+    .sensor-table-wrap { width: 100%; overflow-x: auto; margin-top: 4px; }
+    .sensor-table { width: 100%; border-collapse: collapse; font-family: 'Consolas', 'Courier New', monospace; font-size: 0.75rem; }
+    .sensor-table th { background: #f8fafc; color: #1d4ed8; font-weight: 700; padding: 6px 4px; text-align: left; border-bottom: 2px solid #cbd5e1; border-top: 1px solid #e2e8f0; white-space: nowrap; }
+    .sensor-table td { padding: 5px 4px; border-bottom: 1px solid #f1f5f9; color: #334155; white-space: nowrap; }
+    .sensor-table tr:hover { background: #eff6ff; }
+    
+    .tool-btn { background: #ffffff; color: #1d4ed8; border: 1px solid #bfdbfe; padding: 4px 8px; border-radius: 5px; font-size: 0.7rem; font-weight: 700; cursor: pointer; }
+    .tool-btn:hover { background: #eff6ff; }
+    .tool-btn-danger { color: #b91c1c; border-color: #fecaca; }
+    
+    .footer { font-size: 0.7rem; color: #64748b; margin-top: 8px; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="app-bar">
+    <div class="badge-app">CLINICAL DATA COLLECTION</div>
+    <h1>🩺 Non-Invasive Health Monitor</h1>
+    <p>Dispensary Calibration & Telemetry Data Collector (WEMOS LOLIN32)</p>
+  </div>
+
+  <!-- Patient Demographics Form -->
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-title">👤 Patient Clinical Profile</div>
+      <div style="font-size:0.68rem; color:#64748b;">(Exact Numerical Age & Weight)</div>
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label">Patient ID</label>
+        <input type="text" id="inp-pid" value="PT-01" class="form-input">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Gender</label>
+        <select id="inp-gender" class="form-input">
+          <option value="1">Male</option>
+          <option value="0">Female</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Exact Age (Years)</label>
+        <input type="number" id="inp-age" value="35" min="1" max="120" class="form-input">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Exact Weight (kg)</label>
+        <input type="number" step="0.5" id="inp-weight" value="65.0" min="5" max="250" class="form-input">
+      </div>
+      <div class="form-group full">
+        <label class="form-label">Meal Status</label>
+        <select id="inp-meal" class="form-input">
+          <option value="0">Fasting</option>
+          <option value="1">Post-Meal (2hr PP)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Optional Dispensary Lab Report -->
+    <details class="lab-box">
+      <summary>🧪 Dispensary Blood Test Report (Optional for Model Fitting)</summary>
+      <div class="form-grid" style="margin-top:8px;">
+        <div class="form-group">
+          <label class="form-label">Lab Glucose (mg/dL)</label>
+          <input type="number" step="0.1" id="inp-labglu" placeholder="e.g. 102.0" class="form-input">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Lab Cholesterol (mg/dL)</label>
+          <input type="number" step="0.1" id="inp-labchol" placeholder="e.g. 185.0" class="form-input">
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Lab Uric Acid (mg/dL)</label>
+          <input type="number" step="0.1" id="inp-laburic" placeholder="e.g. 5.4" class="form-input">
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <!-- Primary Action Buttons -->
+  <div class="btn-group">
+    <button class="btn-action" onclick="demoStartScan()" id="scan-btn">🚀 START TEST (5s)</button>
+    <button class="btn-save" onclick="demoSaveRecord()" id="save-btn">💾 SAVE LOG</button>
+    <button class="btn-reset" onclick="demoResetTest()" id="reset-btn">🔄 RESET</button>
+  </div>
+
+  <!-- Biomarker Telemetry Cards (Single Clinical Blue Theme) -->
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-title">🩸 Blood Glucose</div>
+      <div class="card-val" id="glu">--<span class="card-unit">mg/dL</span></div>
+      <div class="badge" id="glu-badge">READY</div>
+    </div>
+    <div class="card">
+      <div class="card-title">🫀 Total Cholesterol</div>
+      <div class="card-val" id="chol">--<span class="card-unit">mg/dL</span></div>
+      <div class="badge" id="chol-badge">READY</div>
+    </div>
+    <div class="card">
+      <div class="card-title">🧪 Uric Acid</div>
+      <div class="card-val" id="uric">--<span class="card-unit">mg/dL</span></div>
+      <div class="badge" id="uric-badge">READY</div>
+    </div>
+    <div class="card">
+      <div class="card-title">🌡️ Body Temp</div>
+      <div class="card-val" id="temp">--<span class="card-unit">°C</span></div>
+      <div class="badge" id="temp-badge">READY</div>
+    </div>
+  </div>
+
+  <!-- Speedometer Health Risk Gauge -->
+  <div class="meter-panel">
+    <div class="card-title">⚕️ Overall Health Risk Score</div>
+    <div class="gauge-svg-wrap">
+      <svg class="gauge-svg" viewBox="0 0 280 160">
+        <defs>
+          <linearGradient id="arcGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#1d4ed8"/>
+            <stop offset="50%" stop-color="#2563eb"/>
+            <stop offset="100%" stop-color="#0f172a"/>
+          </linearGradient>
+        </defs>
+        <path d="M 24 140 A 116 116 0 0 1 256 140" fill="none" stroke="#e2e8f0" stroke-width="22" stroke-linecap="round"/>
+        <path d="M 24 140 A 116 116 0 0 1 256 140" fill="none" stroke="url(#arcGrad)" stroke-width="18" stroke-linecap="round"/>
+        <line x1="30" y1="140" x2="42" y2="140" stroke="#475569" stroke-width="2"/>
+        <text x="24" y="155" text-anchor="middle" font-size="10" font-weight="700" fill="#64748b">0</text>
+        <line x1="140" y1="20" x2="140" y2="34" stroke="#475569" stroke-width="2.5"/>
+        <text x="140" y="16" text-anchor="middle" font-size="10" font-weight="700" fill="#64748b">50</text>
+        <line x1="250" y1="140" x2="238" y2="140" stroke="#475569" stroke-width="2"/>
+        <text x="256" y="155" text-anchor="middle" font-size="10" font-weight="700" fill="#64748b">100</text>
+        <!-- Needle -->
+        <g class="gauge-needle" id="gauge-needle" style="transform: rotate(-90deg); transform-origin: 140px 140px;">
+          <polygon points="140,28 135,140 140,148 145,140" fill="#0f172a"/>
+          <circle cx="140" cy="140" r="9" fill="#0f172a"/>
+          <circle cx="140" cy="140" r="4" fill="#ffffff"/>
+        </g>
+      </svg>
+    </div>
+    <div class="meter-score" id="meter-score">--</div>
+    <div class="meter-score-label" id="meter-label">Awaiting Measurement</div>
+  </div>
+
+  <!-- Raw Sensor Readings Table (10 Samples Recorded) -->
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-title">📊 Actual Sensor Readings (10 Samples)</div>
+      <div style="font-size:0.68rem; color:#64748b;">Raw PPG & IR Temp Telemetry</div>
+    </div>
+    <div class="sensor-table-wrap">
+      <table class="sensor-table">
+        <thead>
+          <tr>
+            <th>Sample#</th>
+            <th>Raw RED</th>
+            <th>Raw IR</th>
+            <th>Temp (°C)</th>
+            <th>Elapsed</th>
+          </tr>
+        </thead>
+        <tbody id="raw-samples-tbody">
+          <tr><td colspan="5" style="text-align:center; color:#94a3b8; padding:12px;">Awaiting test... Click START TEST to acquire samples.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Saved Dispensary Records History -->
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-title">💾 Saved Dispensary Records</div>
+      <div>
+        <button class="tool-btn" onclick="demoDownloadCSV()">📥 CSV</button>
+        <button class="tool-btn tool-btn-danger" onclick="demoClearLogs()">🗑️ Clear</button>
+      </div>
+    </div>
+    <div id="history-container">
+      <p style="font-size:0.75rem; color:#94a3b8; text-align:center; padding:10px;">No saved dispensary records yet. Run test and click "SAVE LOG".</p>
+    </div>
+  </div>
+
+  <div class="footer">WEMOS LOLIN32 (ESP32) | Optical PPG Ratio (R = RED / IR): <b id="opt-r">--</b></div>
+
+  <script>
+    let demoRecords = [];
+    let currentSamples = [];
+    let hasMeasured = false;
+    let currGlu = 0, currChol = 0, currUric = 0, currTemp = 0, currR = 0, currScore = 0;
+
+    function demoStartScan() {
+      let sbtn = document.getElementById('scan-btn');
+      sbtn.innerText = '⏳ SAMPLING (5s)...';
+      sbtn.style.background = '#64748b';
+
+      setTimeout(() => {
+        // Generate representative raw samples
+        currentSamples = [];
+        let baseRed = 85000 + Math.floor(Math.random() * 300) - 150;
+        let baseIr = 114700 + Math.floor(Math.random() * 300) - 150;
+        let baseTemp = 36.6;
+
+        for (let i = 1; i <= 10; i++) {
+          let sNum = (i - 1) * 10 + Math.floor(Math.random() * 9) + 1;
+          let r = baseRed + Math.floor(Math.random() * 120) - 60;
+          let ir = baseIr + Math.floor(Math.random() * 120) - 60;
+          let t = baseTemp + (Math.random() * 0.2 - 0.1);
+          let elapsed = (sNum * 0.05).toFixed(1);
+          currentSamples.push({ num: sNum, red: r, ir: ir, temp: t, time: elapsed });
+        }
+
+        // Render samples table
+        let rows = '';
+        currentSamples.forEach(s => {
+          rows += '<tr>' +
+            '<td><b>#' + s.num + '</b></td>' +
+            '<td>' + s.red + '</td>' +
+            '<td>' + s.ir + '</td>' +
+            '<td>' + s.temp.toFixed(1) + ' C</td>' +
+            '<td>' + s.time + 's</td>' +
+          '</tr>';
+        });
+        document.getElementById('raw-samples-tbody').innerHTML = rows;
+
+        // Compute metrics
+        let avgRed = currentSamples.reduce((a, b) => a + b.red, 0) / 10;
+        let avgIr = currentSamples.reduce((a, b) => a + b.ir, 0) / 10;
+        currR = (avgRed / avgIr);
+        let meal = parseInt(document.getElementById('inp-meal').value);
+        let age = parseInt(document.getElementById('inp-age').value);
+        let wt = parseFloat(document.getElementById('inp-weight').value);
+        let gen = parseInt(document.getElementById('inp-gender').value);
+
+        currGlu = (145.0 * currR) + (35.0 * meal) - 10.0;
+        let ageGrp = age < 36 ? 0 : (age <= 55 ? 1 : 2);
+        let wtGrp = wt < 50 ? 1 : (wt <= 70 ? 0 : 2);
+        currChol = (215.0 * currR) + (10.0 * ageGrp) + (4.0 * wtGrp) + 12.0;
+        currUric = (7.2 * currR) + (0.6 * gen) + (0.3 * wtGrp) - 0.7;
+        currTemp = 36.6;
+        currScore = Math.min(100, Math.max(15, Math.round((currGlu - 70) * 0.35 + (currChol - 150) * 0.3 + currUric * 3)));
+
+        // Update cards
+        document.getElementById('glu').innerHTML = currGlu.toFixed(1) + '<span class="card-unit">mg/dL</span>';
+        document.getElementById('chol').innerHTML = currChol.toFixed(1) + '<span class="card-unit">mg/dL</span>';
+        document.getElementById('uric').innerHTML = currUric.toFixed(2) + '<span class="card-unit">mg/dL</span>';
+        document.getElementById('temp').innerHTML = currTemp.toFixed(1) + '<span class="card-unit">°C</span>';
+        document.getElementById('opt-r').innerText = currR.toFixed(4);
+
+        document.getElementById('glu-badge').innerText = (currGlu > 140) ? 'ELEVATED' : 'NORMAL';
+        document.getElementById('chol-badge').innerText = (currChol > 200) ? 'BORDERLINE' : 'DESIRABLE';
+        document.getElementById('uric-badge').innerText = (currUric > 7.0) ? 'HIGH' : 'NORMAL';
+        document.getElementById('temp-badge').innerText = 'NORMAL';
+
+        let ms = document.getElementById('meter-score');
+        let ml = document.getElementById('meter-label');
+        let gn = document.getElementById('gauge-needle');
+        ms.innerText = currScore + '/100';
+        let angle = -90 + (currScore * 1.8);
+        gn.style.transform = 'rotate(' + angle + 'deg)';
+        ml.innerText = currScore <= 30 ? '🟢 Low Risk - Healthy' : (currScore <= 60 ? '🟡 Borderline' : '🔴 High Risk');
+
+        sbtn.innerText = '🚀 START TEST (5s)';
+        sbtn.style.background = '#1d4ed8';
+        hasMeasured = true;
+      }, 800);
+    }
+
+    function demoSaveRecord() {
+      if (!hasMeasured) {
+        alert("Please run a test first before saving!");
+        return;
+      }
+      let pid = document.getElementById('inp-pid').value || 'PT-01';
+      let gen = document.getElementById('inp-gender').value == '1' ? 'Male' : 'Female';
+      let age = parseInt(document.getElementById('inp-age').value);
+      let wt = parseFloat(document.getElementById('inp-weight').value);
+      let meal = document.getElementById('inp-meal').value == '0' ? 'Fasting' : 'Post-Meal';
+      let lglu = parseFloat(document.getElementById('inp-labglu').value) || 0;
+      let lchol = parseFloat(document.getElementById('inp-labchol').value) || 0;
+      let luric = parseFloat(document.getElementById('inp-laburic').value) || 0;
+
+      demoRecords.push({
+        id: demoRecords.length + 1,
+        pid: pid,
+        gen: gen,
+        age: age,
+        wt: wt,
+        meal: meal,
+        glu: currGlu,
+        chol: currChol,
+        uric: currUric,
+        temp: currTemp,
+        r: currR,
+        score: currScore,
+        lGlu: lglu,
+        lChol: lchol,
+        lUric: luric,
+        samples: [...currentSamples]
+      });
+
+      // Auto-advance patient ID: PT-01 -> PT-02
+      if (pid.startsWith("PT-")) {
+        let n = parseInt(pid.substring(3));
+        if (n > 0) document.getElementById('inp-pid').value = "PT-" + String(n + 1).padStart(2, '0');
+      }
+
+      renderDemoHistory();
+    }
+
+    function renderDemoHistory() {
+      let container = document.getElementById('history-container');
+      if (demoRecords.length === 0) {
+        container.innerHTML = '<p style="font-size:0.75rem; color:#94a3b8; text-align:center; padding:10px;">No saved dispensary records yet. Run test and click "SAVE LOG".</p>';
+        return;
+      }
+
+      let html = '<div class="sensor-table-wrap"><table class="sensor-table"><thead><tr>' +
+        '<th>#</th><th>Patient</th><th>Demographics</th><th>Estimated</th><th>Lab Ref</th><th>Samples</th>' +
+        '</tr></thead><tbody>';
+
+      demoRecords.forEach((r, idx) => {
+        let labStr = (r.lGlu > 0 || r.lChol > 0 || r.lUric > 0)
+          ? ('G:' + (r.lGlu > 0 ? r.lGlu.toFixed(0) : '-') + ' C:' + (r.lChol > 0 ? r.lChol.toFixed(0) : '-') + ' U:' + (r.lUric > 0 ? r.lUric.toFixed(1) : '-'))
+          : '<span style="color:#94a3b8;">--</span>';
+
+        html += '<tr>' +
+          '<td><b>#' + r.id + '</b></td>' +
+          '<td><b>' + r.pid + '</b></td>' +
+          '<td>' + r.gen + ', ' + r.age + 'y, ' + r.wt.toFixed(0) + 'kg, ' + r.meal + '</td>' +
+          '<td>Glu:' + r.glu.toFixed(0) + ' Chol:' + r.chol.toFixed(0) + '<br>Uric:' + r.uric.toFixed(1) + ' Temp:' + r.temp.toFixed(1) + '</td>' +
+          '<td>' + labStr + '</td>' +
+          '<td><button class="tool-btn" onclick="toggleDemoSampleView(' + idx + ')">👁️ 10 Samples</button></td>' +
+        '</tr>';
+
+        html += '<tr id="demo-samples-row-' + idx + '" style="display:none; background:#f1f5f9;"><td colspan="6" style="padding:8px;">' +
+          '<div style="font-weight:700; color:#1d4ed8; margin-bottom:4px;">10 Samples Recorded for Patient ' + r.pid + ':</div>' +
+          '<table class="sensor-table" style="background:#ffffff; border-radius:6px;">' +
+          '<thead><tr><th>Sample#</th><th>Raw RED</th><th>Raw IR</th><th>Temp (°C)</th><th>Elapsed</th></tr></thead><tbody>';
+
+        r.samples.forEach(s => {
+          html += '<tr>' +
+            '<td>#' + s.num + '</td>' +
+            '<td>' + s.red + '</td>' +
+            '<td>' + s.ir + '</td>' +
+            '<td>' + s.temp.toFixed(1) + ' C</td>' +
+            '<td>' + s.time + 's</td>' +
+          '</tr>';
+        });
+        html += '</tbody></table></td></tr>';
+      });
+
+      html += '</tbody></table></div>';
+      container.innerHTML = html;
+    }
+
+    function toggleDemoSampleView(idx) {
+      let row = document.getElementById('demo-samples-row-' + idx);
+      if (row) row.style.display = (row.style.display === 'none') ? 'table-row' : 'none';
+    }
+
+    function demoResetTest() {
+      document.getElementById('glu').innerHTML = '--<span class="card-unit">mg/dL</span>';
+      document.getElementById('chol').innerHTML = '--<span class="card-unit">mg/dL</span>';
+      document.getElementById('uric').innerHTML = '--<span class="card-unit">mg/dL</span>';
+      document.getElementById('temp').innerHTML = '--<span class="card-unit">°C</span>';
+      document.getElementById('opt-r').innerText = '--';
+      document.getElementById('meter-score').innerText = '--';
+      document.getElementById('meter-label').innerText = 'Awaiting Measurement';
+      document.getElementById('gauge-needle').style.transform = 'rotate(-90deg)';
+      document.getElementById('raw-samples-tbody').innerHTML =
+        '<tr><td colspan="5" style="text-align:center; color:#94a3b8; padding:12px;">Awaiting test... Click START TEST to acquire samples.</td></tr>';
+      hasMeasured = false;
+    }
+
+    function demoClearLogs() {
+      if (confirm("Clear all saved records?")) {
+        demoRecords = [];
+        renderDemoHistory();
+      }
+    }
+
+    function demoDownloadCSV() {
+      if (demoRecords.length === 0) {
+        alert("No saved records to export yet!");
+        return;
+      }
+      let csv = "Record_ID,Patient_ID,Gender,Age_Yrs,Weight_Kg,Meal_Status,Est_Glucose_mgdL,Est_Cholesterol_mgdL,Est_UricAcid_mgdL,Body_Temp_C,PPG_Ratio_R,Health_Score,Lab_Glucose_mgdL,Lab_Cholesterol_mgdL,Lab_UricAcid_mgdL,";
+      for (let s = 1; s <= 10; s++) {
+        csv += "S" + s + "_SampleNum,S" + s + "_RawRED,S" + s + "_RawIR,S" + s + "_TempC,S" + s + "_ElapsedSec" + (s < 10 ? "," : "");
+      }
+      csv += "\n";
+
+      demoRecords.forEach(r => {
+        csv += r.id + ',"' + r.pid + '","' + r.gen + '",' + r.age + ',' + r.wt + ',"' + r.meal + '",' +
+               r.glu.toFixed(1) + ',' + r.chol.toFixed(1) + ',' + r.uric.toFixed(2) + ',' + r.temp.toFixed(1) + ',' +
+               r.r.toFixed(4) + ',' + r.score + ',' + (r.lGlu > 0 ? r.lGlu : "") + ',' + (r.lChol > 0 ? r.lChol : "") + ',' + (r.lUric > 0 ? r.lUric : "") + ',';
+        r.samples.forEach((s, sIdx) => {
+          csv += s.num + ',' + s.red + ',' + s.ir + ',' + s.temp.toFixed(1) + ',' + s.time + (sIdx < 9 ? ',' : '');
+        });
+        csv += '\n';
+      });
+
+      let blob = new Blob([csv], { type: 'text/csv' });
+      let url = URL.createObjectURL(blob);
+      let a = document.createElement('a');
+      a.href = url;
+      a.download = 'dispensary_sensor_calibration_data.csv';
+      a.click();
+    }
+  </script>
+</body>
+</html>

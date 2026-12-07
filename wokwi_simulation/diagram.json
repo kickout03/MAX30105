@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "author": "Non-Invasive Health Monitor Project",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "wokwi-esp32-devkit-v1", "id": "esp", "top": 4.7, "left": 4.6, "attrs": {} },
+    {
+      "type": "wokwi-lcd2004",
+      "id": "lcd",
+      "top": -262.4,
+      "left": 274.4,
+      "attrs": { "pins": "i2c" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_set",
+      "top": 73.4,
+      "left": -163.2,
+      "attrs": { "color": "blue", "label": "SET (GPIO14)" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_start",
+      "top": 180,
+      "left": -180,
+      "attrs": { "color": "green", "label": "START (GPIO27)" }
+    },
+    {
+      "type": "wokwi-buzzer",
+      "id": "buzzer1",
+      "top": 242.4,
+      "left": 270.6,
+      "attrs": { "volume": "0.5" }
+    },
+    { "type": "wokwi-potentiometer", "id": "pot_ppg", "top": -180, "left": -200, "attrs": {} },
+    { "type": "wokwi-potentiometer", "id": "pot_temp", "top": -58.9, "left": -201.8, "attrs": {} },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_sda",
+      "top": -178.45,
+      "left": 115.2,
+      "attrs": { "value": "4700" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_scl",
+      "top": -140.05,
+      "left": 134.4,
+      "attrs": { "value": "4700" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_uart",
+      "top": 61,
+      "left": 277.55,
+      "rotate": 270,
+      "attrs": { "value": "1000" }
+    },
+    {
+      "type": "wokwi-capacitor",
+      "id": "c_bulk",
+      "top": -80,
+      "left": 100,
+      "attrs": { "capacitance": "100u" }
+    },
+    {
+      "type": "wokwi-capacitor",
+      "id": "c_decouple",
+      "top": -40,
+      "left": 100,
+      "attrs": { "capacitance": "0.1u" }
+    }
+  ],
+  "connections": [
+    [ "esp:GND.1", "lcd:GND", "black", [ "h109.9", "v-379.4" ] ],
+    [ "esp:VIN", "lcd:VCC", "red", [ "v129.5", "h-302.6", "v-508.9" ] ],
+    [ "esp:D19", "lcd:SDA", "green", [ "v-20", "h60" ] ],
+    [ "esp:D23", "lcd:SCL", "yellow", [ "v-30", "h80" ] ],
+    [ "esp:3V3", "r_sda:1", "red", [ "h13.9", "v-332.85" ] ],
+    [ "r_sda:2", "lcd:SDA", "green", [ "v0" ] ],
+    [ "esp:3V3", "r_scl:1", "red", [ "h33.1", "v-292.85" ] ],
+    [ "r_scl:2", "lcd:SCL", "yellow", [ "v0" ] ],
+    [ "esp:VIN", "c_bulk:1", "red", [ "v0" ] ],
+    [ "c_bulk:2", "esp:GND.1", "black", [ "v0" ] ],
+    [ "esp:3V3", "c_decouple:1", "red", [ "v0" ] ],
+    [ "c_decouple:2", "esp:GND.1", "black", [ "v0" ] ],
+    [ "btn_set:1.l", "esp:D14", "blue", [ "h-19.2", "v51", "h192" ] ],
+    [ "btn_start:1.l", "esp:D27", "green", [ "h-12", "v-116.2", "h201.6" ] ],
+    [ "buzzer1:1", "esp:GND.1", "black", [ "v0" ] ],
+    [ "buzzer1:2", "esp:D25", "purple", [ "h-153", "v-92.7" ] ],
+    [ "pot_ppg:VCC", "esp:3V3", "red", [ "h83.8", "v332.3", "h201.6", "v-62.3" ] ],
+    [ "pot_ppg:SIG", "esp:D34", "orange", [ "v44.3", "h166" ] ],
+    [ "pot_temp:VCC", "esp:3V3", "red", [ "h85.6", "v211.2", "h201.6", "v-62.3" ] ],
+    [ "pot_temp:SIG", "esp:D35", "orange", [ "v38.4", "h167.8" ] ],
+    [ "esp:TX2", "r_uart:1", "gray", [ "h0" ] ],
+    [ "esp:GND.2", "btn_start:2.l", "black", [ "h-24.2", "v100.6", "h-163.2" ] ],
+    [ "esp:GND.1", "r_uart:2", "black", [ "h244.3", "v-110.6" ] ],
+    [ "esp:GND.2", "btn_set:2.l", "black", [ "h0" ] ],
+    [ "esp:GND.2", "pot_temp:GND", "black", [ "h-249.6", "v-144.1" ] ],
+    [ "esp:GND.2", "pot_ppg:GND", "black", [ "h-249.6", "v-259.3" ] ]
+  ],
+  "serialMonitor": {
+    "display": "always"
+  },
+  "dependencies": {}
+}

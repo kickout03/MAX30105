@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finger Sensor Casing CAD & Alignment Suite - MAX30105 Optical Holder</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0b1120;
+            --panel-bg: #1e293b;
+            --border-color: #334155;
+            --border-highlight: #0284c7;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #0284c7;
+            --accent-glow: rgba(2, 132, 199, 0.4);
+            --accent-green: #10b981;
+            --accent-amber: #f59e0b;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Top Header Bar */
+        header {
+            background: #0f172a;
+            border-bottom: 1px solid var(--border-color);
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 20;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.4);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .header-title h1 {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            letter-spacing: -0.01em;
+        }
+
+        .badge {
+            background: #0284c7;
+            color: #ffffff;
+            font-size: 0.72rem;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: 'JetBrains Mono', monospace;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .header-title p {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-top: 1px;
+        }
+
+        /* Top Tab Bar */
+        .nav-tabs {
+            display: flex;
+            gap: 6px;
+            background: #1e293b;
+            padding: 4px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s ease;
+        }
+
+        .tab-btn:hover {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .tab-btn.active {
+            background: var(--accent);
+            color: #ffffff;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+        }
+
+        /* Actions */
+        .header-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .btn {
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s;
+            text-decoration: none;
+        }
+
+        .btn:hover { background-color: #0369a1; }
+        .btn-outline { background: transparent; border: 1px solid var(--border-color); color: var(--text-main); }
+        .btn-outline:hover { background: #334155; border-color: #64748b; }
+        .btn-sm { padding: 4px 8px; font-size: 0.74rem; }
+
+        /* Tab Content Container */
+        .tab-content {
+            flex: 1;
+            position: relative;
+            display: none;
+            height: calc(100vh - 58px);
+            overflow: hidden;
+        }
+
+        .tab-content.active {
+            display: flex;
+        }
+
+        /* ========================================================================== */
+        /* TAB 1: 3D CAD VIEWPORT WORKSPACE */
+        /* ========================================================================== */
+        .viewport-container {
+            flex: 1;
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, #1e293b 0%, #080d1a 100%);
+            overflow: hidden;
+        }
+
+        #viewport {
+            width: 100%;
+            height: 100%;
+            cursor: grab;
+        }
+
+        #viewport:active { cursor: grabbing; }
+
+        /* Left Floating Control Panel */
+        .controls-panel {
+            position: absolute;
+            left: 20px;
+            top: 20px;
+            width: 320px;
+            background: rgba(15, 23, 42, 0.92);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            box-shadow: 0 12px 32px rgba(0,0,0,0.6);
+            z-index: 10;
+            max-height: calc(100vh - 170px);
+            overflow-y: auto;
+        }
+
+        .panel-heading {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #38bdf8;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 8px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .control-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .control-label span.val {
+            font-family: 'JetBrains Mono', monospace;
+            color: #38bdf8;
+            font-weight: 700;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            background: #334155;
+            border-radius: 3px;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #38bdf8;
+            cursor: pointer;
+            box-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
+        }
+
+        .btn-grid-4 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6px;
+        }
+
+        .btn-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+
+        .btn-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+        }
+
+        .btn-toggle {
+            background: #1e293b;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 6px;
+            border-radius: 6px;
+            font-size: 0.74rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.15s;
+        }
+
+        .btn-toggle:hover {
+            background: #334155;
+            color: #ffffff;
+        }
+
+        .btn-toggle.active {
+            background: #0284c7;
+            border-color: #38bdf8;
+            color: #ffffff;
+            font-weight: 700;
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        /* Bottom Video / Tour Bar */
+        .video-tour-bar {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(15, 23, 42, 0.94);
+            backdrop-filter: blur(14px);
+            border: 1px solid var(--border-color);
+            border-radius: 30px;
+            padding: 8px 18px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+            z-index: 10;
+        }
+
+        .tour-play-btn {
+            background: #0284c7;
+            color: #ffffff;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1rem;
+            box-shadow: 0 0 12px var(--accent-glow);
+            transition: transform 0.15s;
+        }
+
+        .tour-play-btn:hover { transform: scale(1.08); background: #0369a1; }
+
+        .tour-stage-label {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #e2e8f0;
+            min-width: 190px;
+        }
+
+        .tour-stage-label span.stage-num {
+            color: #38bdf8;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            margin-right: 4px;
+        }
+
+        .tour-progress-track {
+            width: 130px;
+            height: 6px;
+            background: #334155;
+            border-radius: 3px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .tour-progress-fill {
+            height: 100%;
+            width: 0%;
+            background: #38bdf8;
+            transition: width 0.1s linear;
+        }
+
+        .tour-quick-btns {
+            display: flex;
+            gap: 4px;
+        }
+
+        .tour-step-pill {
+            background: #1e293b;
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .tour-step-pill.active {
+            background: #0284c7;
+            border-color: #38bdf8;
+            color: #ffffff;
+        }
+
+        /* Right Floating Specs Panel */
+        .specs-panel {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            width: 310px;
+            background: rgba(15, 23, 42, 0.92);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            font-size: 0.78rem;
+            box-shadow: 0 12px 32px rgba(0,0,0,0.6);
+            z-index: 10;
+        }
+
+        .specs-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #38bdf8;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 6px;
+        }
+
+        .spec-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            color: #cbd5e1;
+        }
+
+        .spec-item span.dim {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            color: #38bdf8;
+        }
+
+        .dim-badge {
+            display: inline-block;
+            background: rgba(56, 189, 248, 0.15);
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            padding: 1px 6px;
+            border-radius: 4px;
+            color: #38bdf8;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+
+        /* Bottom Legend */
+        .legend-overlay {
+            position: absolute;
+            left: 20px;
+            bottom: 20px;
+            display: flex;
+            gap: 12px;
+            background: rgba(15, 23, 42, 0.88);
+            backdrop-filter: blur(8px);
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            font-size: 0.74rem;
+            z-index: 10;
+        }
+
+        .legend-color {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 2px;
+            margin-right: 5px;
+            vertical-align: middle;
+        }
+
+        /* ========================================================================== */
+        /* TAB 2, 3, 4: BLUEPRINTS & PROTOTYPE GALLERY */
+        /* ========================================================================== */
+        .doc-scroll-container {
+            flex: 1;
+            height: 100%;
+            overflow-y: auto;
+            background: #0f172a;
+            padding: 24px 32px 80px 32px;
+        }
+
+        .doc-wrapper {
+            max-width: 1080px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+        }
+
+        .blueprint-card {
+            background: #ffffff;
+            border-radius: 12px;
+            border: 1px solid #cbd5e1;
+            padding: 24px;
+            color: #0f172a;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 12px;
+        }
+
+        .card-title h2 {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-title p {
+            font-size: 0.82rem;
+            color: #64748b;
+            margin-top: 2px;
+        }
+
+        .card-badge {
+            background: #e0f2fe;
+            color: #0369a1;
+            border: 1px solid #bae6fd;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+
+        /* Prototype Photos Grid */
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 16px;
+            margin-top: 12px;
+        }
+
+        .photo-item {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .photo-item img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            border-bottom: 1px solid #e2e8f0;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .photo-item img:hover {
+            transform: scale(1.02);
+        }
+
+        .photo-caption {
+            padding: 10px 12px;
+            font-size: 0.78rem;
+            color: #334155;
+            line-height: 1.4;
+        }
+
+        .photo-caption strong {
+            display: block;
+            color: #0284c7;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.82rem;
+            margin-bottom: 2px;
+        }
+
+        .svg-canvas-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            overflow-x: auto;
+            padding: 16px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .svg-canvas-box svg {
+            display: block;
+            max-width: 100%;
+            height: auto;
+        }
+
+        .dim-legend-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .dim-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 10px 14px;
+            font-size: 0.8rem;
+        }
+
+        .dim-box strong {
+            display: block;
+            font-family: 'JetBrains Mono', monospace;
+            color: #0369a1;
+            font-size: 0.88rem;
+            margin-bottom: 2px;
+        }
+
+        .dim-box span {
+            color: #475569;
+            font-size: 0.78rem;
+            line-height: 1.4;
+        }
+
+        /* 3D Print STL cards */
+        .stl-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 16px;
+        }
+
+        .stl-card {
+            background: #1e293b;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .stl-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #ffffff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stl-desc {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .stl-stats {
+            background: #0f172a;
+            border-radius: 6px;
+            padding: 8px 12px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: #38bdf8;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        @media (max-width: 900px) {
+            .controls-panel { width: 280px; }
+            .specs-panel { display: none; }
+            .video-tour-bar { width: 92%; }
+        }
+    </style>
+    <!-- Three.js and OrbitControls -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+
+    <!-- Top Master Header -->
+    <header>
+        <div class="header-left">
+            <div class="header-title">
+                <h1>
+                    Finger Sensor Casing CAD Suite
+                    <span class="badge">MAX30105 Optical Holder</span>
+                </h1>
+                <p>Non-Invasive Health Monitor &bull; 17.5mm Finger Trough &bull; Flush Glass &bull; Bottom Header Exit</p>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="nav-tabs">
+            <button class="tab-btn active" onclick="switchTab('tab-3d')">
+                <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5"></path></svg>
+                3D CAD Model & Tour
+            </button>
+            <button class="tab-btn" onclick="switchTab('tab-prototype')">
+                <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path></svg>
+                Physical Prototype & Blueprints
+            </button>
+            <button class="tab-btn" onclick="switchTab('tab-physics')">
+                <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                Optical Alignment Physics
+            </button>
+            <button class="tab-btn" onclick="switchTab('tab-manufacturing')">
+                <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                3D Print STL Files
+            </button>
+        </div>
+
+        <!-- Quick Download Actions -->
+        <div class="header-actions">
+            <a href="cradle_base.stl" download class="btn btn-outline btn-sm" title="Download Casing STL">Casing (.STL)</a>
+            <a href="cradle_stop_10mm.stl" download class="btn btn-outline btn-sm" title="Download Stop Insert STL">Stop Insert (.STL)</a>
+            <a href="finger_cradle_model.scad" download class="btn btn-sm" title="Download OpenSCAD Source">OpenSCAD (.SCAD)</a>
+        </div>
+    </header>
+
+    <!-- ========================================================================== -->
+    <!-- TAB 1: 3D CAD MODEL & INTERACTIVE VIEW -->
+    <!-- ========================================================================== -->
+    <div id="tab-3d" class="tab-content active">
+        <div class="viewport-container">
+            <div id="viewport"></div>
+
+            <!-- Left Controls Overlay -->
+            <div class="controls-panel">
+                <div class="panel-heading">
+                    <span>Casing Controls & Views</span>
+                    <button class="btn btn-outline btn-sm" id="btn-reset-cam">Reset View</button>
+                </div>
+
+                <!-- Camera Presets -->
+                <div class="control-group">
+                    <div class="control-label"><span>Camera Angles</span></div>
+                    <div class="btn-grid-4">
+                        <button class="btn-toggle active" id="cam-iso">Isometric</button>
+                        <button class="btn-toggle" id="cam-top">Top (Slot)</button>
+                        <button class="btn-toggle" id="cam-front">Front Entry</button>
+                        <button class="btn-toggle" id="cam-bottom">Bottom (Pins)</button>
+                    </div>
+                </div>
+
+                <!-- 3D Dimensions Display Toggle -->
+                <div class="control-group">
+                    <div class="control-label">
+                        <span>3D Dimensions Display</span>
+                        <span id="val-dim" class="val">ON</span>
+                    </div>
+                    <div class="btn-grid-2">
+                        <button class="btn-toggle active" id="btn-dim-on">📏 Visible</button>
+                        <button class="btn-toggle" id="btn-dim-off">Hidden</button>
+                    </div>
+                </div>
+
+                <!-- Color Theme Toggle (White Prototype vs Black 3D Print) -->
+                <div class="control-group">
+                    <div class="control-label"><span>Casing Material Finish</span></div>
+                    <div class="btn-grid-2">
+                        <button class="btn-toggle active" id="btn-color-black">Matte Black</button>
+                        <button class="btn-toggle" id="btn-color-white">Prototype White</button>
+                    </div>
+                </div>
+
+                <!-- Exploded View Slider -->
+                <div class="control-group">
+                    <div class="control-label">
+                        <span>Exploded View Separation</span>
+                        <span id="val-explode" class="val">0 mm</span>
+                    </div>
+                    <input type="range" id="slider-explode" min="0" max="35" value="0" step="1">
+                </div>
+
+                <!-- Virtual Finger Placement Toggle -->
+                <div class="control-group">
+                    <div class="control-label"><span>Finger Placement</span></div>
+                    <div class="btn-grid-3">
+                        <button class="btn-toggle active" id="btn-finger-on">Placed</button>
+                        <button class="btn-toggle" id="btn-finger-trans">Translucent</button>
+                        <button class="btn-toggle" id="btn-finger-off">Removed</button>
+                    </div>
+                </div>
+
+                <!-- Render Style -->
+                <div class="control-group">
+                    <div class="control-label"><span>Surface Render</span></div>
+                    <div class="btn-grid-2">
+                        <button class="btn-toggle active" id="btn-render-solid">Realistic</button>
+                        <button class="btn-toggle" id="btn-render-wire">Wireframe</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Video / Tour Controller -->
+            <div class="video-tour-bar">
+                <button class="tour-play-btn" id="btn-tour-play" title="Play / Pause Animated Video Tour">▶</button>
+                <div class="tour-stage-label">
+                    <span class="stage-num" id="tour-step-num">Step 1/5:</span>
+                    <span id="tour-step-desc">Casing Form Factor</span>
+                </div>
+                <div class="tour-progress-track">
+                    <div class="tour-progress-fill" id="tour-bar-fill"></div>
+                </div>
+                <div class="tour-quick-btns">
+                    <button class="tour-step-pill active" onclick="jumpTourStage(0)">1. Casing</button>
+                    <button class="tour-step-pill" onclick="jumpTourStage(1)">2. 17.5mm Trough</button>
+                    <button class="tour-step-pill" onclick="jumpTourStage(2)">3. Finger In</button>
+                    <button class="tour-step-pill" onclick="jumpTourStage(3)">4. Bottom Pins</button>
+                    <button class="tour-step-pill" onclick="jumpTourStage(4)">5. Explode</button>
+                </div>
+            </div>
+
+            <!-- Right Key Specifications HUD -->
+            <div class="specs-panel">
+                <div class="specs-title">
+                    <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    Casing Specifications
+                </div>
+                <div class="spec-item">
+                    <span>Outer Dimensions:</span>
+                    <span class="dim">38 × 26 × 18 mm</span>
+                </div>
+                <div class="spec-item">
+                    <span>Finger Trough Width:</span>
+                    <span class="dim">17.5 mm</span>
+                </div>
+                <div class="spec-item">
+                    <span>Finger Trough Depth:</span>
+                    <span class="dim">12.0 mm (Deep Guide)</span>
+                </div>
+                <div class="spec-item">
+                    <span>Optical Center to Stop:</span>
+                    <span class="dim">10.0 mm (Fixed)</span>
+                </div>
+                <div class="spec-item">
+                    <span>Aperture Window:</span>
+                    <span class="dim">5.9 × 3.6 mm</span>
+                </div>
+                <div class="spec-item">
+                    <span>Sensor Glass Standoff:</span>
+                    <span class="dim">Flush (0.0 to +0.2 mm)</span>
+                </div>
+                <div class="spec-item">
+                    <span>Bottom Pin Slot:</span>
+                    <span class="dim">12 × 3.5 mm (4-Pin Exit)</span>
+                </div>
+                <div class="spec-item">
+                    <span>Pin Header Pitch:</span>
+                    <span class="dim">2.54 mm Standard</span>
+                </div>
+                <div class="spec-item">
+                    <span>Top Cover Type:</span>
+                    <span class="dim">Open Direct Placement</span>
+                </div>
+            </div>
+
+            <!-- Bottom Left Legend -->
+            <div class="legend-overlay">
+                <div><span class="legend-color" style="background: #1e2023; border: 1px solid #475569;"></span>Casing Shell</div>
+                <div><span class="legend-color" style="background: #6b3fa3; border: 1px solid #a855f7;"></span>MAX30105 PCB</div>
+                <div><span class="legend-color" style="background: #f59e0b;"></span>4-Pin Header</div>
+                <div><span class="legend-color" style="background: #cbd5e1;"></span>10mm Stop Wall</div>
+                <div><span class="legend-color" style="background: #f1c4b3; border: 1px solid #d99d88;"></span>Human Finger</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================== -->
+    <!-- TAB 2: PHYSICAL PROTOTYPE & BLUEPRINTS -->
+    <!-- ========================================================================== -->
+    <div id="tab-prototype" class="tab-content">
+        <div class="doc-scroll-container">
+            <div class="doc-wrapper">
+
+                <!-- 1. ACTUAL PHYSICAL PROTOTYPE PHOTO GALLERY -->
+                <div class="blueprint-card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <h2>
+                                <svg width="20" height="20" fill="none" stroke="#0284c7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path></svg>
+                                Actual Handmade Physical Prototype (Your Prototype Photos)
+                            </h2>
+                            <p>Hand-crafted casing validating the finger trough, bottom 4-pin header exit, and front end-stop</p>
+                        </div>
+                        <span class="card-badge">Bench Prototype</span>
+                    </div>
+
+                    <div class="photo-grid">
+                        <div class="photo-item">
+                            <img src="prototype_images/photo1_bottom_pins.png" alt="Bottom view showing 4-pin header exit" onclick="window.open(this.src)">
+                            <div class="photo-caption">
+                                <strong>Photo 1: Bottom Pin Header Exit</strong>
+                                4 standard 2.54mm pin headers (VIN, GND, SCL, SDA) protruding through the bottom rear slot.
+                            </div>
+                        </div>
+
+                        <div class="photo-item">
+                            <img src="prototype_images/photo2_top_view.png" alt="Top view showing MAX30105 and front stop" onclick="window.open(this.src)">
+                            <div class="photo-caption">
+                                <strong>Photo 2: Top Finger Trough View</strong>
+                                Purple MAX30105 sensor seated at the bottom, parallel side guides, and rigid front end-stop wall.
+                            </div>
+                        </div>
+
+                        <div class="photo-item">
+                            <img src="prototype_images/photo3_angled_depth.png" alt="Perspective view showing depth of side walls" onclick="window.open(this.src)">
+                            <div class="photo-caption">
+                                <strong>Photo 3: 3D Depth &amp; Channel Contours</strong>
+                                12mm high side walls preventing lateral finger roll and blocking oblique room light.
+                            </div>
+                        </div>
+
+                        <div class="photo-item">
+                            <img src="prototype_images/photo4_palm_scale.png" alt="Palm scale showing compact form factor" onclick="window.open(this.src)">
+                            <div class="photo-caption">
+                                <strong>Photo 4: Palm Scale Form Factor</strong>
+                                Compact 38×26mm palm footprint with open entrance for effortless finger placement.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. CAD BLUEPRINT WITH DIMENSIONS -->
+                <div class="blueprint-card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <h2>
+                                <svg width="20" height="20" fill="none" stroke="#0284c7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                                Precision CAD Engineering Blueprints (Based on Physical Prototype)
+                            </h2>
+                            <p>Exact dimensional specifications for 3D printing in Matte Black PLA or PETG</p>
+                        </div>
+                        <span class="card-badge">CAD Blueprints</span>
+                    </div>
+
+                    <div class="svg-canvas-box">
+                        <svg width="860" height="380" viewBox="0 0 860 380" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <marker id="ar-dim" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M0 1 L10 5 L0 9 Z" fill="#0284c7"/>
+                                </marker>
+                            </defs>
+
+                            <rect width="100%" height="100%" fill="#ffffff"/>
+                            <pattern id="cad-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+                                <line x1="0" y1="0" x2="20" y2="0" stroke="#f1f5f9" stroke-width="1"/>
+                                <line x1="0" y1="0" x2="20" y2="0" stroke="#f1f5f9" stroke-width="1"/>
+                            </pattern>
+                            <rect width="100%" height="100%" fill="url(#cad-grid)"/>
+
+                            <!-- ================= LEFT: TOP VIEW ================= -->
+                            <g transform="translate(40, 40)">
+                                <text x="120" y="0" fill="#0f172a" font-family="'Inter', sans-serif" font-size="12" font-weight="800" text-anchor="middle">TOP ORTHOGRAPHIC VIEW</text>
+                                
+                                <!-- Outer Casing (38 x 26 mm scaled) -->
+                                <rect x="20" y="20" width="200" height="150" rx="6" fill="#1e2023" stroke="#0f172a" stroke-width="2"/>
+                                <!-- Inner Trough (17.5 mm width) -->
+                                <rect x="20" y="45" width="165" height="100" fill="#334155" stroke="#0f172a" stroke-width="1.5"/>
+                                <text x="35" y="40" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="8.5">Finger Entry &rarr;</text>
+
+                                <!-- MAX30105 Optical Sensor Window (5.9 x 3.6 mm) -->
+                                <rect x="100" y="78" width="40" height="34" rx="2" fill="#38bdf8" fill-opacity="0.35" stroke="#0284c7" stroke-width="1.8"/>
+                                <circle cx="110" cy="95" r="4" fill="#ef4444"/>
+                                <circle cx="130" cy="95" r="4" fill="#38bdf8"/>
+                                <line x1="120" y1="78" x2="120" y2="112" stroke="#0f172a" stroke-width="2"/>
+
+                                <!-- Front End Stop Wall (at 10mm from optical center) -->
+                                <rect x="165" y="45" width="20" height="100" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+                                <text x="175" y="98" fill="#0f172a" font-family="'Inter', sans-serif" font-size="8.5" font-weight="800" text-anchor="middle" transform="rotate(-90 175 98)">STOP</text>
+
+                                <!-- Top View Dimensions -->
+                                <!-- Outer Width (26 mm) -->
+                                <line x1="5" y1="20" x2="5" y2="170" stroke="#0284c7" stroke-width="1.5" marker-start="url(#ar-dim)" marker-end="url(#ar-dim)"/>
+                                <rect x="-25" y="85" width="60" height="18" rx="3" fill="#0284c7"/>
+                                <text x="5" y="97" fill="#ffffff" font-family="'JetBrains Mono', monospace" font-size="8.5" font-weight="700" text-anchor="middle">26 mm</text>
+
+                                <!-- Trough Width (17.5 mm) -->
+                                <line x1="230" y1="45" x2="230" y2="145" stroke="#059669" stroke-width="1.5" marker-start="url(#ar-dim)" marker-end="url(#ar-dim)"/>
+                                <rect x="235" y="85" width="70" height="18" rx="3" fill="#059669"/>
+                                <text x="270" y="97" fill="#ffffff" font-family="'JetBrains Mono', monospace" font-size="8.5" font-weight="700" text-anchor="middle">17.5 mm</text>
+
+                                <!-- Outer Length (38 mm) -->
+                                <line x1="20" y1="185" x2="220" y2="185" stroke="#0284c7" stroke-width="1.5" marker-start="url(#ar-dim)" marker-end="url(#ar-dim)"/>
+                                <rect x="90" y="176" width="60" height="18" rx="3" fill="#0284c7"/>
+                                <text x="120" y="188" fill="#ffffff" font-family="'JetBrains Mono', monospace" font-size="8.5" font-weight="700" text-anchor="middle">38 mm</text>
+
+                                <!-- Stop Distance (10 mm) -->
+                                <line x1="120" y1="112" x2="120" y2="155" stroke="#f59e0b" stroke-width="1" stroke-dasharray="2 2"/>
+                                <line x1="165" y1="145" x2="165" y2="155" stroke="#f59e0b" stroke-width="1" stroke-dasharray="2 2"/>
+                                <line x1="120" y1="150" x2="165" y2="150" stroke="#f59e0b" stroke-width="1.5" marker-start="url(#ar-dim)" marker-end="url(#ar-dim)"/>
+                                <text x="142" y="145" fill="#d97706" font-family="'JetBrains Mono', monospace" font-size="8" font-weight="800" text-anchor="middle">10mm</text>
+                            </g>
+
+                            <!-- ================= RIGHT: SIDE CUTAWAY ================= -->
+                            <g transform="translate(460, 40)">
+                                <text x="160" y="0" fill="#0f172a" font-family="'Inter', sans-serif" font-size="12" font-weight="800" text-anchor="middle">SIDE SECTIONAL VIEW</text>
+
+                                <!-- Solid Casing Cutaway Profile -->
+                                <path d="M40,30 L240,30 L240,160 L40,160 Z" fill="#1e2023" stroke="#0f172a" stroke-width="2"/>
+                                <!-- Trough Cutout Profile (12mm deep) -->
+                                <path d="M40,30 L40,120 L215,120 L215,30" fill="#f8fafc" stroke="#0f172a" stroke-width="1.5"/>
+
+                                <!-- MAX30105 PCB Seated in Floor Pocket -->
+                                <rect x="90" y="122" width="70" height="12" rx="2" fill="#6b3fa3" stroke="#4c1d95" stroke-width="1.2"/>
+                                <text x="125" y="131" fill="#ffffff" font-family="'JetBrains Mono', monospace" font-size="6.5" text-anchor="middle">MAX30105 PCB</text>
+
+                                <!-- Optical Sensor IC (Flush at Y = 120) -->
+                                <rect x="108" y="112" width="34" height="10" fill="#18181b"/>
+                                <rect x="108" y="110" width="34" height="3" fill="#38bdf8" fill-opacity="0.6"/>
+
+                                <!-- 4-Pin Header Exiting at Bottom Rear Slot -->
+                                <g transform="translate(50, 134)">
+                                    <rect x="0" y="0" width="25" height="16" fill="#f8fafc" stroke="#0f172a" stroke-width="1"/>
+                                    <line x1="5" y1="0" x2="5" y2="24" stroke="#f59e0b" stroke-width="2.5"/>
+                                    <line x1="11" y1="0" x2="11" y2="24" stroke="#f59e0b" stroke-width="2.5"/>
+                                    <line x1="17" y1="0" x2="17" y2="24" stroke="#f59e0b" stroke-width="2.5"/>
+                                    <line x1="23" y1="0" x2="23" y2="24" stroke="#f59e0b" stroke-width="2.5"/>
+                                    <text x="14" y="32" fill="#d97706" font-family="'JetBrains Mono', monospace" font-size="7" font-weight="700" text-anchor="middle">4 Pins</text>
+                                </g>
+
+                                <!-- Fingertip Seated in Casing -->
+                                <path d="M10,85 L180,85 C205,85 215,95 215,108 C215,116 200,119 180,119 L10,119 Z" fill="#f1c4b3" fill-opacity="0.85" stroke="#d99d88" stroke-width="1.8"/>
+
+                                <!-- Dimensions -->
+                                <!-- Height (18 mm) -->
+                                <line x1="260" y1="30" x2="260" y2="160" stroke="#0284c7" stroke-width="1.5" marker-start="url(#ar-dim)" marker-end="url(#ar-dim)"/>
+                                <rect x="265" y="85" width="60" height="18" rx="3" fill="#0284c7"/>
+                                <text x="295" y="97" fill="#ffffff" font-family="'JetBrains Mono', monospace" font-size="8.5" font-weight="700" text-anchor="middle">18 mm</text>
+
+                                <!-- Slot Depth (12 mm) -->
+                                <line x1="20" y1="30" x2="20" y2="120" stroke="#059669" stroke-width="1.5" marker-start="url(#ar-dim)" marker-end="url(#ar-dim)"/>
+                                <rect x="-20" y="65" width="60" height="18" rx="3" fill="#059669"/>
+                                <text x="10" y="77" fill="#ffffff" font-family="'JetBrains Mono', monospace" font-size="8.5" font-weight="700" text-anchor="middle">12 mm</text>
+                            </g>
+                        </svg>
+                    </div>
+
+                    <div class="dim-legend-grid">
+                        <div class="dim-box">
+                            <strong>17.5 mm Width &bull; 12.0 mm Depth</strong>
+                            <span>Deep side walls block stray overhead light while guiding adult fingers straight onto the optical aperture without lateral roll.</span>
+                        </div>
+                        <div class="dim-box">
+                            <strong>10.0 mm Optical Center to Front Stop</strong>
+                            <span>Aligns the vascular capillary apex of the distal finger pad directly over the dual 660nm Red and 880nm IR LED emitters.</span>
+                        </div>
+                        <div class="dim-box">
+                            <strong>Bottom 4-Pin Header Exit</strong>
+                            <span>Matches your physical prototype exactly. Standard 2.54mm female jumper leads connect cleanly from the bottom/rear.</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================== -->
+    <!-- TAB 3: OPTICAL PHYSICS & ALIGNMENT RULES -->
+    <!-- ========================================================================== -->
+    <div id="tab-physics" class="tab-content">
+        <div class="doc-scroll-container">
+            <div class="doc-wrapper">
+
+                <div class="blueprint-card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <h2>
+                                <svg width="20" height="20" fill="none" stroke="#0284c7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                                Optical Physics: Surface Contact &amp; Tissue Scattering
+                            </h2>
+                            <p>Photon paths across skin, blood capillaries, bone reflection, and photodiode detection</p>
+                        </div>
+                        <span class="card-badge">Biomedical Physics</span>
+                    </div>
+
+                    <div class="svg-canvas-box">
+                        <svg width="860" height="340" viewBox="0 0 860 340" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <marker id="ar-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#ef4444"/></marker>
+                                <marker id="ar-ir" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#881337"/></marker>
+                                <marker id="ar-grn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#10b981"/></marker>
+                            </defs>
+
+                            <rect width="100%" height="100%" fill="#ffffff"/>
+                            <rect width="100%" height="100%" fill="url(#cad-grid)"/>
+
+                            <!-- Casing Trough Floor -->
+                            <rect x="100" y="240" width="220" height="40" fill="#1e2023"/>
+                            <rect x="440" y="240" width="220" height="40" fill="#1e2023"/>
+                            <text x="210" y="265" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="9" text-anchor="middle">Casing Trough Floor (Flush Mounting)</text>
+
+                            <!-- Sensor Module -->
+                            <rect x="320" y="248" width="120" height="32" rx="2" fill="#27272a"/>
+                            <rect x="320" y="240" width="120" height="8" fill="#38bdf8" fill-opacity="0.5"/>
+                            <rect x="335" y="248" width="28" height="12" fill="#ef4444"/>
+                            <rect x="397" y="248" width="28" height="12" fill="#1e293b"/>
+                            <rect x="375" y="240" width="10" height="20" fill="#09090b"/>
+
+                            <!-- Tissue Contour -->
+                            <path d="M80,110 L540,110 C630,110 675,150 675,190 C675,230 640,240 590,240 L80,240 Z" fill="#f1c4b3" stroke="#d99d88" stroke-width="2"/>
+                            <!-- Nail Plate -->
+                            <path d="M490,110 C560,103 620,113 654,142 L646,149 C612,124 560,117 490,118 Z" fill="#f8e3d8" stroke="#d99d88" stroke-width="1.5"/>
+
+                            <!-- Distal Phalanx Bone -->
+                            <ellipse cx="400" cy="158" rx="190" ry="24" fill="#efe6d6" stroke="#d5c8b5" stroke-width="1.5"/>
+                            <text x="400" y="162" fill="#78716c" font-family="'Inter', sans-serif" font-size="10" font-weight="600" text-anchor="middle">Distal Phalanx Bone (High Constant Reflector)</text>
+
+                            <!-- Blood Capillaries -->
+                            <circle cx="310" cy="208" r="4.5" fill="#dc2626"/>
+                            <circle cx="480" cy="214" r="4.5" fill="#dc2626"/>
+                            <circle cx="250" cy="226" r="4" fill="#dc2626"/>
+
+                            <!-- Green Ray -->
+                            <path d="M344,240 C346,224 416,224 414,240" fill="none" stroke="#10b981" stroke-width="2.2" marker-end="url(#ar-grn)"/>
+
+                            <!-- Red Ray -->
+                            <path d="M349,240 C351,195 411,195 409,240" fill="none" stroke="#ef4444" stroke-width="2.4" marker-end="url(#ar-red)"/>
+
+                            <!-- IR Ray -->
+                            <path d="M354,240 C353,172 406,172 404,240" fill="none" stroke="#881337" stroke-width="2.4" stroke-dasharray="6 3" marker-end="url(#ar-ir)"/>
+
+                            <!-- Labels -->
+                            <text x="440" y="222" fill="#10b981" font-family="'JetBrains Mono', monospace" font-size="8.5" font-weight="700">Green 537nm: Surface Dermis</text>
+                            <text x="440" y="200" fill="#ef4444" font-family="'JetBrains Mono', monospace" font-size="8.5" font-weight="700">Red 660nm: Arteriolar Loops</text>
+                            <text x="440" y="178" fill="#881337" font-family="'JetBrains Mono', monospace" font-size="8.5" font-weight="700">IR 880nm: Deep Vascular/Lipids</text>
+                        </svg>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================== -->
+    <!-- TAB 4: 3D PRINTING & STL DOWNLOAD -->
+    <!-- ========================================================================== -->
+    <div id="tab-manufacturing" class="tab-content">
+        <div class="doc-scroll-container">
+            <div class="doc-wrapper">
+
+                <div class="blueprint-card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <h2>
+                                <svg width="20" height="20" fill="none" stroke="#0284c7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                                3D Printable STL Casing Files
+                            </h2>
+                            <p>Single-piece monolithic casing designed for direct printing without supports</p>
+                        </div>
+                        <span class="card-badge">3D Print Ready</span>
+                    </div>
+
+                    <div class="stl-grid">
+                        <div class="stl-card">
+                            <div class="stl-title">
+                                <span>1. Finger Casing (Monolithic)</span>
+                                <span class="dim-badge">Ready to Print</span>
+                            </div>
+                            <div class="stl-desc">
+                                Compact 38×26×18mm casing with 17.5mm finger guide trough, flush MAX30105 sensor pocket, front end-stop, and bottom 4-pin header slot.
+                            </div>
+                            <div class="stl-stats">
+                                <span>File: cradle_base.stl</span>
+                                <span>Size: 11.6 KB</span>
+                            </div>
+                            <a href="cradle_base.stl" download class="btn" style="justify-content: center;">Download Casing (.STL)</a>
+                        </div>
+
+                        <div class="stl-card">
+                            <div class="stl-title">
+                                <span>2. Distal Stop Insert (10mm)</span>
+                                <span class="dim-badge">Fine-Tuning</span>
+                            </div>
+                            <div class="stl-desc">
+                                Modular 10mm stop insert to adjust fingertip apex positioning for different hand sizes if needed.
+                            </div>
+                            <div class="stl-stats">
+                                <span>File: cradle_stop_10mm.stl</span>
+                                <span>Size: 1.2 KB</span>
+                            </div>
+                            <a href="cradle_stop_10mm.stl" download class="btn" style="justify-content: center;">Download Stop Insert (.STL)</a>
+                        </div>
+                    </div>
+
+                    <div class="dim-legend-grid" style="margin-top: 24px;">
+                        <div class="dim-box">
+                            <strong>Recommended Filament</strong>
+                            <span>Matte Black PETG or PLA. Standard glossy white or transparent plastics transmit infrared light.</span>
+                        </div>
+                        <div class="dim-box">
+                            <strong>Slicing Settings</strong>
+                            <span>Layer Height: 0.20mm &bull; Infill: 100% Solid &bull; Perimeters: &ge; 4 walls &bull; No supports needed.</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================== -->
+    <!-- THREE.JS CASING 3D ENGINE SCRIPT -->
+    <!-- ========================================================================== -->
+    <script>
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            
+            const tabButtons = document.querySelectorAll('.tab-btn');
+            if (tabId === 'tab-3d') tabButtons[0].classList.add('active');
+            else if (tabId === 'tab-prototype') tabButtons[1].classList.add('active');
+            else if (tabId === 'tab-physics') tabButtons[2].classList.add('active');
+            else if (tabId === 'tab-manufacturing') tabButtons[3].classList.add('active');
+
+            if (tabId === 'tab-3d') {
+                onWindowResize();
+            }
+        }
+
+        // =========================================================================
+        // 1. SCENE, CAMERA, RENDERER
+        // =========================================================================
+        const container = document.getElementById('viewport');
+        const scene = new THREE.Scene();
+
+        const camera = new THREE.PerspectiveCamera(36, container.clientWidth / container.clientHeight, 0.1, 1000);
+        camera.position.set(45, 45, 60);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(container.clientWidth, container.clientHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        container.appendChild(renderer.domElement);
+
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.06;
+        controls.target.set(0, 7, 0);
+
+        // Lights
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.75);
+        scene.add(ambientLight);
+
+        const keyLight = new THREE.DirectionalLight(0xffffff, 0.95);
+        keyLight.position.set(40, 60, 45);
+        keyLight.castShadow = true;
+        keyLight.shadow.mapSize.width = 2048;
+        keyLight.shadow.mapSize.height = 2048;
+        scene.add(keyLight);
+
+        const fillLight = new THREE.DirectionalLight(0x38bdf8, 0.45);
+        fillLight.position.set(-40, -15, -30);
+        scene.add(fillLight);
+
+        const gridHelper = new THREE.GridHelper(100, 20, 0x334155, 0x1e293b);
+        gridHelper.position.y = -0.05;
+        scene.add(gridHelper);
+
+        // =========================================================================
+        // 2. MATERIALS
+        // =========================================================================
+        const matCasing = new THREE.MeshStandardMaterial({ color: 0x1e2023, roughness: 0.6, metalness: 0.15 });
+        const matFloor = new THREE.MeshStandardMaterial({ color: 0x181a1d, roughness: 0.65 });
+        const matPCB = new THREE.MeshStandardMaterial({ color: 0x6b3fa3, roughness: 0.3, metalness: 0.25 });
+        const matSensorBlack = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.3 });
+        const matGlass = new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, roughness: 0.05, transmission: 0.85, thickness: 0.8, transparent: true, opacity: 0.75 });
+        const matStop = new THREE.MeshStandardMaterial({ color: 0xd1d5db, roughness: 0.35, metalness: 0.1 });
+        const matFinger = new THREE.MeshStandardMaterial({ color: 0xf1c4b3, roughness: 0.7, metalness: 0.05, transparent: true, opacity: 0.95 });
+        const matNail = new THREE.MeshStandardMaterial({ color: 0xf8ded4, roughness: 0.3, metalness: 0.1 });
+        const matGold = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.2, metalness: 0.9 });
+
+        // =========================================================================
+        // 3. CASING 3D ASSEMBLY MODELING (MATCHING THE 4 PHOTOS)
+        // =========================================================================
+        const assembly = new THREE.Group();
+        scene.add(assembly);
+
+        // A. CASING BODY GROUP
+        const casingGroup = new THREE.Group();
+        assembly.add(casingGroup);
+
+        // Left Side Wall: L=38mm, W=4.25mm, H=18mm
+        const leftWall = new THREE.Mesh(new THREE.BoxGeometry(38, 18, 4.25), matCasing);
+        leftWall.position.set(0, 9, 10.875);
+        leftWall.castShadow = true;
+        casingGroup.add(leftWall);
+
+        // Right Side Wall: L=38mm, W=4.25mm, H=18mm
+        const rightWall = new THREE.Mesh(new THREE.BoxGeometry(38, 18, 4.25), matCasing);
+        rightWall.position.set(0, 9, -10.875);
+        rightWall.castShadow = true;
+        casingGroup.add(rightWall);
+
+        // Front End-Stop Wall: L=5mm, W=26mm, H=18mm (Distal End)
+        const frontWall = new THREE.Mesh(new THREE.BoxGeometry(5, 18, 26), matCasing);
+        frontWall.position.set(16.5, 9, 0);
+        frontWall.castShadow = true;
+        casingGroup.add(frontWall);
+
+        // Bottom Base Floor (Front section): L=24mm, W=17.5mm, H=6mm
+        const floorFront = new THREE.Mesh(new THREE.BoxGeometry(24, 6, 17.5), matFloor);
+        floorFront.position.set(7, 3, 0);
+        floorFront.castShadow = true;
+        casingGroup.add(floorFront);
+
+        // Bottom Pin Slot Bridge (Rear Section): Leaves slot for 4 pins underneath
+        const floorRearBridge = new THREE.Mesh(new THREE.BoxGeometry(10, 2.5, 17.5), matFloor);
+        floorRearBridge.position.set(-14, 4.75, 0);
+        casingGroup.add(floorRearBridge);
+
+        // B. MAX30105 SENSOR BREAKOUT BOARD GROUP
+        const sensorGroup = new THREE.Group();
+        assembly.add(sensorGroup);
+
+        // Purple Breakout PCB: 14.5 x 1.6 x 15 mm
+        const pcbMesh = new THREE.Mesh(new THREE.BoxGeometry(14.5, 1.6, 15.0), matPCB);
+        pcbMesh.position.set(0, 4.4, 0);
+        sensorGroup.add(pcbMesh);
+
+        // MAX30105 IC Package
+        const sensorIC = new THREE.Mesh(new THREE.BoxGeometry(5.6, 1.55, 3.3), matSensorBlack);
+        sensorIC.position.set(0, 5.2, 0);
+        sensorGroup.add(sensorIC);
+
+        // Native Sensor Glass Window (Flush at Y = 6.0mm)
+        const sensorGlass = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.4, 3.3), matGlass);
+        sensorGlass.position.set(0, 6.0, 0);
+        sensorGroup.add(sensorGlass);
+
+        // LED Emitter and Photodiode Inside
+        const ledRed = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.2, 1.0), new THREE.MeshBasicMaterial({color: 0xef4444}));
+        ledRed.position.set(-1.3, 6.1, 0);
+        sensorGroup.add(ledRed);
+        const ledPD = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.2, 1.4), new THREE.MeshBasicMaterial({color: 0x0284c7}));
+        ledPD.position.set(1.3, 6.1, 0);
+        sensorGroup.add(ledPD);
+
+        // 4 Gold/Silver Header Pins (Exiting Bottom Slot - Exactly matching Photo 1!)
+        for(let i = -1.5; i <= 1.5; i += 1) {
+            const pin = new THREE.Mesh(new THREE.BoxGeometry(0.7, 8.5, 0.7), matGold);
+            pin.position.set(-6.5, 1.5, i * 2.54);
+            sensorGroup.add(pin);
+        }
+
+        // C. DISTAL STOP INDICATOR (at X = 10.0mm from optical center)
+        const stopFace = new THREE.Mesh(new THREE.BoxGeometry(1.5, 12, 17.0), matStop);
+        stopFace.position.set(10.0, 12, 0);
+        casingGroup.add(stopFace);
+
+        // D. HUMAN FINGER MODEL (Direct Resting in Trough)
+        const fingerGroup = new THREE.Group();
+        assembly.add(fingerGroup);
+
+        const fingerShaft = new THREE.Mesh(new THREE.CylinderGeometry(7.2, 8.2, 38, 24), matFinger);
+        fingerShaft.rotation.z = Math.PI / 2;
+        fingerShaft.position.set(-9, 10.5, 0);
+        fingerShaft.scale.set(0.85, 1.0, 1.05);
+        fingerShaft.castShadow = true;
+        fingerGroup.add(fingerShaft);
+
+        const fingerTipDome = new THREE.Mesh(new THREE.SphereGeometry(7.2, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2), matFinger);
+        fingerTipDome.rotation.z = -Math.PI / 2;
+        fingerTipDome.position.set(9.5, 10.5, 0);
+        fingerTipDome.scale.set(0.85, 1.0, 1.05);
+        fingerTipDome.castShadow = true;
+        fingerGroup.add(fingerTipDome);
+
+        const nailPlate = new THREE.Mesh(new THREE.CylinderGeometry(6.6, 7.2, 12, 16, 1, false, -Math.PI * 0.35, Math.PI * 0.7), matNail);
+        nailPlate.rotation.z = Math.PI / 2;
+        nailPlate.position.set(3.5, 13.8, 0);
+        nailPlate.scale.set(0.65, 0.35, 1.0);
+        fingerGroup.add(nailPlate);
+
+        // =========================================================================
+        // 4. 3D DIMENSION CALLOUTS
+        // =========================================================================
+        const dimensionsGroup = new THREE.Group();
+        scene.add(dimensionsGroup);
+
+        function createDimSprite(text, color = '#38bdf8', bg = 'rgba(15, 23, 42, 0.9)') {
+            const canvas = document.createElement('canvas');
+            canvas.width = 300;
+            canvas.height = 72;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = bg;
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(4, 4, 292, 64, 10);
+            else ctx.rect(4, 4, 292, 64);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 26px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, 150, 36);
+
+            const tex = new THREE.CanvasTexture(canvas);
+            const mat = new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true });
+            const sprite = new THREE.Sprite(mat);
+            sprite.scale.set(12, 2.9, 1);
+            return sprite;
+        }
+
+        function createDimLine(p1, p2, color = 0x38bdf8, tickLen = 1.6) {
+            const group = new THREE.Group();
+            const matLine = new THREE.LineBasicMaterial({ color: color, linewidth: 2, depthTest: false });
+
+            const geo = new THREE.BufferGeometry().setFromPoints([p1, p2]);
+            const line = new THREE.Line(geo, matLine);
+            group.add(line);
+
+            const dir = new THREE.Vector3().subVectors(p2, p1).normalize();
+            let perp = new THREE.Vector3(0, 1, 0);
+            if (Math.abs(dir.y) > 0.9) perp = new THREE.Vector3(1, 0, 0);
+            const normal = new THREE.Vector3().crossVectors(dir, perp).normalize().multiplyScalar(tickLen);
+
+            const t1 = new THREE.Line(new THREE.BufferGeometry().setFromPoints([
+                new THREE.Vector3().addVectors(p1, normal),
+                new THREE.Vector3().subVectors(p1, normal)
+            ]), matLine);
+            const t2 = new THREE.Line(new THREE.BufferGeometry().setFromPoints([
+                new THREE.Vector3().addVectors(p2, normal),
+                new THREE.Vector3().subVectors(p2, normal)
+            ]), matLine);
+            group.add(t1);
+            group.add(t2);
+
+            return group;
+        }
+
+        // Dim 1: Outer Width (26 mm)
+        const dimWidth = createDimLine(new THREE.Vector3(-19, 19, -13), new THREE.Vector3(-19, 19, 13), 0x38bdf8);
+        dimensionsGroup.add(dimWidth);
+        const spriteWidth = createDimSprite('26 mm Width', '#38bdf8');
+        spriteWidth.position.set(-19, 22.5, 0);
+        dimensionsGroup.add(spriteWidth);
+
+        // Dim 2: Finger Trough Width (17.5 mm)
+        const dimSlot = createDimLine(new THREE.Vector3(5, 18.5, -8.75), new THREE.Vector3(5, 18.5, 8.75), 0x10b981);
+        dimensionsGroup.add(dimSlot);
+        const spriteSlot = createDimSprite('17.5 mm Trough', '#10b981');
+        spriteSlot.position.set(5, 21.5, 0);
+        dimensionsGroup.add(spriteSlot);
+
+        // Dim 3: Sensor to Stop (10.0 mm)
+        const dimStop = createDimLine(new THREE.Vector3(0, 18.5, 13.5), new THREE.Vector3(10, 18.5, 13.5), 0xf59e0b);
+        dimensionsGroup.add(dimStop);
+        const spriteStop = createDimSprite('10.0 mm to Stop', '#f59e0b');
+        spriteStop.position.set(5, 21.5, 15);
+        dimensionsGroup.add(spriteStop);
+
+        // Dim 4: Outer Length (38 mm)
+        const dimLen = createDimLine(new THREE.Vector3(-19, 2, -15), new THREE.Vector3(19, 2, -15), 0x94a3b8);
+        dimensionsGroup.add(dimLen);
+        const spriteLen = createDimSprite('38 mm Length', '#94a3b8');
+        spriteLen.position.set(0, 4.5, -17.5);
+        dimensionsGroup.add(spriteLen);
+
+        // Dim 5: Height (18 mm)
+        const dimH = createDimLine(new THREE.Vector3(21, 0, 0), new THREE.Vector3(21, 18, 0), 0xa855f7);
+        dimensionsGroup.add(dimH);
+        const spriteH = createDimSprite('18 mm Height', '#a855f7');
+        spriteH.position.set(26, 9, 0);
+        dimensionsGroup.add(spriteH);
+
+        // =========================================================================
+        // 5. USER CONTROLS & LISTENERS
+        // =========================================================================
+        const sliderExplode = document.getElementById('slider-explode');
+        const valExplode = document.getElementById('val-explode');
+
+        function setExplodeDist(dist) {
+            sliderExplode.value = dist;
+            sensorGroup.position.y = -dist * 0.6;
+            fingerGroup.position.y = dist * 0.5;
+            valExplode.textContent = `${dist} mm`;
+        }
+
+        sliderExplode.addEventListener('input', (e) => setExplodeDist(parseFloat(e.target.value)));
+
+        const btnDimOn = document.getElementById('btn-dim-on');
+        const btnDimOff = document.getElementById('btn-dim-off');
+        btnDimOn.addEventListener('click', () => {
+            dimensionsGroup.visible = true;
+            btnDimOn.classList.add('active');
+            btnDimOff.classList.remove('active');
+            document.getElementById('val-dim').textContent = 'ON';
+        });
+        btnDimOff.addEventListener('click', () => {
+            dimensionsGroup.visible = false;
+            btnDimOff.classList.add('active');
+            btnDimOn.classList.remove('active');
+            document.getElementById('val-dim').textContent = 'OFF';
+        });
+
+        // Color Theme
+        document.getElementById('btn-color-black').addEventListener('click', function() {
+            matCasing.color.setHex(0x1e2023);
+            matFloor.color.setHex(0x181a1d);
+            this.classList.add('active');
+            document.getElementById('btn-color-white').classList.remove('active');
+        });
+        document.getElementById('btn-color-white').addEventListener('click', function() {
+            matCasing.color.setHex(0xf1f5f9);
+            matFloor.color.setHex(0xe2e8f0);
+            this.classList.add('active');
+            document.getElementById('btn-color-black').classList.remove('active');
+        });
+
+        // Finger Visibility
+        document.getElementById('btn-finger-on').addEventListener('click', function() {
+            fingerGroup.visible = true;
+            matFinger.opacity = 0.95;
+            this.classList.add('active');
+            document.getElementById('btn-finger-trans').classList.remove('active');
+            document.getElementById('btn-finger-off').classList.remove('active');
+        });
+        document.getElementById('btn-finger-trans').addEventListener('click', function() {
+            fingerGroup.visible = true;
+            matFinger.opacity = 0.40;
+            this.classList.add('active');
+            document.getElementById('btn-finger-on').classList.remove('active');
+            document.getElementById('btn-finger-off').classList.remove('active');
+        });
+        document.getElementById('btn-finger-off').addEventListener('click', function() {
+            fingerGroup.visible = false;
+            this.classList.add('active');
+            document.getElementById('btn-finger-on').classList.remove('active');
+            document.getElementById('btn-finger-trans').classList.remove('active');
+        });
+
+        function setActiveBtn(elem, selector) {
+            document.querySelectorAll(selector).forEach(b => b.classList.remove('active'));
+            elem.classList.add('active');
+        }
+
+        function setCameraPreset(x, y, z, tx, ty, tz) {
+            camera.position.set(x, y, z);
+            controls.target.set(tx, ty, tz);
+            controls.update();
+        }
+
+        document.getElementById('cam-iso').addEventListener('click', function() {
+            setCameraPreset(45, 45, 60, 0, 7, 0);
+            setActiveBtn(this, '.btn-grid-4 .btn-toggle');
+        });
+        document.getElementById('cam-top').addEventListener('click', function() {
+            setCameraPreset(0, 75, 0.1, 0, 7, 0);
+            setActiveBtn(this, '.btn-grid-4 .btn-toggle');
+        });
+        document.getElementById('cam-front').addEventListener('click', function() {
+            setCameraPreset(-55, 12, 0, 0, 9, 0);
+            setActiveBtn(this, '.btn-grid-4 .btn-toggle');
+        });
+        document.getElementById('cam-bottom').addEventListener('click', function() {
+            setCameraPreset(-35, -45, 30, 0, 4, 0); // Bottom view showing pins
+            setActiveBtn(this, '.btn-grid-4 .btn-toggle');
+        });
+        document.getElementById('btn-reset-cam').addEventListener('click', () => {
+            setCameraPreset(45, 45, 60, 0, 7, 0);
+        });
+
+        document.getElementById('btn-render-wire').addEventListener('click', function() {
+            matCasing.wireframe = true;
+            this.classList.add('active');
+            document.getElementById('btn-render-solid').classList.remove('active');
+        });
+        document.getElementById('btn-render-solid').addEventListener('click', function() {
+            matCasing.wireframe = false;
+            this.classList.add('active');
+            document.getElementById('btn-render-wire').classList.remove('active');
+        });
+
+        // =========================================================================
+        // 6. VIDEO TOUR ANIMATION CONTROLLER
+        // =========================================================================
+        let isTourPlaying = false;
+        let tourProgress = 0;
+        const tourDuration = 20.0;
+        let tourClock = new THREE.Clock();
+
+        const btnTourPlay = document.getElementById('btn-tour-play');
+        const tourBarFill = document.getElementById('tour-bar-fill');
+        const tourStepNum = document.getElementById('tour-step-num');
+        const tourStepDesc = document.getElementById('tour-step-desc');
+        const tourPills = document.querySelectorAll('.tour-step-pill');
+
+        const tourStages = [
+            { start: 0.00, end: 0.20, name: "1. Casing Form Factor", explode: 0, cam: [45, 45, 60], target: [0, 7, 0] },
+            { start: 0.20, end: 0.40, name: "2. 17.5mm Finger Trough", explode: 0, cam: [0, 65, 0.1], target: [0, 7, 0] },
+            { start: 0.40, end: 0.60, name: "3. Finger Placement (10mm Stop)", explode: 0, cam: [-35, 25, 35], target: [5, 10, 0] },
+            { start: 0.60, end: 0.80, name: "4. Bottom 4-Pin Header Exit", explode: 0, cam: [-30, -35, 25], target: [0, 4, 0] },
+            { start: 0.80, end: 1.00, name: "5. Exploded Internal Assembly", explode: 24, cam: [40, 35, 50], target: [0, 6, 0] }
+        ];
+
+        btnTourPlay.addEventListener('click', () => {
+            isTourPlaying = !isTourPlaying;
+            btnTourPlay.textContent = isTourPlaying ? "⏸" : "▶";
+            if (isTourPlaying && tourProgress >= 0.99) tourProgress = 0;
+        });
+
+        function jumpTourStage(idx) {
+            tourProgress = tourStages[idx].start + 0.01;
+            applyTourState(tourProgress);
+        }
+
+        function updateTour(delta) {
+            if (!isTourPlaying) return;
+
+            tourProgress += delta / tourDuration;
+            if (tourProgress >= 1.0) {
+                tourProgress = 1.0;
+                isTourPlaying = false;
+                btnTourPlay.textContent = "▶";
+            }
+
+            applyTourState(tourProgress);
+        }
+
+        function applyTourState(prog) {
+            tourBarFill.style.width = `${prog * 100}%`;
+
+            let curStageIdx = 0;
+            for(let i = 0; i < tourStages.length; i++) {
+                if (prog >= tourStages[i].start && prog <= tourStages[i].end) {
+                    curStageIdx = i;
+                    break;
+                }
+            }
+
+            const stage = tourStages[curStageIdx];
+            const nextIdx = Math.min(curStageIdx + 1, tourStages.length - 1);
+            const nextStage = tourStages[nextIdx];
+            const stageSpan = stage.end - stage.start;
+            const t = stageSpan > 0 ? THREE.MathUtils.clamp((prog - stage.start) / stageSpan, 0, 1) : 0;
+
+            tourStepNum.textContent = `Step ${curStageIdx + 1}/5:`;
+            tourStepDesc.textContent = stage.name.replace(/^[0-9]\.\s*/, '');
+
+            tourPills.forEach((p, idx) => {
+                if (idx === curStageIdx) p.classList.add('active');
+                else p.classList.remove('active');
+            });
+
+            const curExplode = THREE.MathUtils.lerp(stage.explode, nextStage.explode, t);
+            setExplodeDist(Math.round(curExplode));
+
+            camera.position.lerp(new THREE.Vector3(...stage.cam), 0.05);
+            controls.target.lerp(new THREE.Vector3(...stage.target), 0.05);
+            controls.update();
+        }
+
+        function onWindowResize() {
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        }
+        window.addEventListener('resize', onWindowResize);
+
+        // =========================================================================
+        // 7. RENDER ANIMATION LOOP
+        // =========================================================================
+        function animate() {
+            requestAnimationFrame(animate);
+            const delta = tourClock.getDelta();
+            updateTour(delta);
+            controls.update();
+            renderer.render(scene, camera);
+        }
+        animate();
+    </script>
+</body>
+</html>

@@ -1,0 +1,623 @@
+<title>Lipid Monitor Perfboard</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a single build-sheet column; the board drawing is the one wide element, everything else reads top to bottom in build order. */
+:root {
+  --bg: #f4f6f5;
+  --panel: #ffffff;
+  --fg: #17201d;
+  --muted: #5b6863;
+  --line: #d5ddd9;
+  --accent: #0b6e66;
+  --accent-soft: #e0f0ed;
+  --warn: #a14d00;
+  --warn-soft: #fbecdc;
+  --ok: #1d7a3a;
+  --font-display: "Barlow Semi Condensed", "Arial Narrow", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101513; --panel: #171e1b; --fg: #e3ebe7; --muted: #94a39d; --line: #2a3531;
+    --accent: #4cc2b5; --accent-soft: #15302c; --warn: #f0a25a; --warn-soft: #33230f; --ok: #6fcf8a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101513; --panel: #171e1b; --fg: #e3ebe7; --muted: #94a39d; --line: #2a3531;
+  --accent: #4cc2b5; --accent-soft: #15302c; --warn: #f0a25a; --warn-soft: #33230f; --ok: #6fcf8a;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 15px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 64px;
+}
+.wrap { max-width: 1040px; margin: 0 auto; display: grid; gap: 44px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.15; }
+h1 { font-size: clamp(30px, 5vw, 44px); font-weight: 700; letter-spacing: .2px; }
+h2 { font-size: 26px; font-weight: 600; }
+h3 { font-size: 18px; font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.mono, code { font-family: var(--font-mono); font-size: .9em; }
+section { display: grid; gap: 16px; min-width: 0; }
+.lede { color: var(--muted); }
+
+header.top { display: grid; gap: 12px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+.specs { display: flex; flex-wrap: wrap; gap: 8px 22px; font-family: var(--font-mono); font-size: 13px; color: var(--muted); }
+.specs b { color: var(--fg); font-weight: 500; }
+
+.changes { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.change { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; display: grid; gap: 6px; align-content: start; min-width: 0; }
+.change h3 { font-size: 16px; }
+.change p { font-size: 14px; color: var(--muted); }
+
+/* board viewer */
+.viewer { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; display: grid; gap: 0; min-width: 0; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { font: 500 13px var(--font-body); padding: 6px 12px; border: 0; background: transparent; color: var(--fg); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--panel); }
+.seg button:focus-visible, .chip:focus-visible, .chk input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tog { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); cursor: pointer; }
+.board-scroll { overflow-x: auto; padding: 10px; }
+.board-scroll svg { display: block; margin: 0 auto; max-width: none; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 14px; border-top: 1px solid var(--line); }
+.chip { display: inline-flex; align-items: center; gap: 6px; font: 500 12.5px var(--font-body); padding: 4px 10px 4px 8px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--fg); cursor: pointer; }
+.chip i { width: 18px; height: 5px; border-radius: 3px; display: inline-block; }
+.chip[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.chip .k { color: var(--muted); font-weight: 400; }
+.info { padding: 12px 14px 14px; border-top: 1px solid var(--line); font-size: 14px; min-height: 64px; display: grid; gap: 6px; }
+.info .pins { display: flex; flex-wrap: wrap; gap: 4px 14px; font-family: var(--font-mono); font-size: 12.5px; color: var(--muted); }
+.key { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 13px; color: var(--muted); }
+.key span { display: inline-flex; align-items: center; gap: 8px; }
+.key svg { flex: none; }
+
+/* tables */
+.tbl-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--font-mono); font-size: 11.5px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); background: var(--bg); position: sticky; top: 0; }
+tr:last-child td { border-bottom: 0; }
+td.num { font-variant-numeric: tabular-nums; font-family: var(--font-mono); white-space: nowrap; }
+td .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.tag { font-family: var(--font-mono); font-size: 11px; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.tag.bare { background: var(--bg); }
+
+/* off-board chain */
+.chain { display: grid; gap: 10px; }
+.flow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13.5px; }
+.flow .node { background: var(--panel); border: 1px solid var(--line); border-radius: 5px; padding: 6px 10px; }
+.flow .node small { display: block; color: var(--muted); font-size: 12px; }
+.flow .arr { color: var(--muted); font-family: var(--font-mono); }
+.flow .node.here { border-color: var(--accent); }
+
+/* checklists */
+.steps { display: grid; gap: 8px; counter-reset: s; list-style: none; padding: 0; margin: 0; }
+.steps li { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 10px 14px; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; align-items: start; }
+.chk { display: contents; }
+.chk input { width: 18px; height: 18px; margin: 3px 0 0; accent-color: var(--accent); grid-row: span 2; }
+.steps .t { font-weight: 600; }
+.steps .d { grid-column: 2; color: var(--muted); font-size: 14px; }
+.steps li.done .t { text-decoration: line-through; text-decoration-color: var(--muted); }
+.progress { font-family: var(--font-mono); font-size: 12.5px; color: var(--muted); }
+
+.watch { display: grid; gap: 10px; }
+.w { border-left: 3px solid var(--warn); background: var(--warn-soft); padding: 10px 14px; border-radius: 0 6px 6px 0; display: grid; gap: 4px; }
+.w b { font-weight: 600; }
+.w p { font-size: 14px; }
+footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; display: grid; gap: 6px; }
+footer a { color: var(--accent); }
+
+/* svg internals */
+#board text { font-family: var(--font-mono); }
+#board .dim { opacity: .1; }
+#board [data-part] { cursor: pointer; }
+@media (prefers-reduced-motion: no-preference) { #board [data-net], #board [data-part] { transition: opacity .15s; } }
+</style>
+
+<div class="wrap">
+
+<header class="top">
+  <div class="eyebrow">B.Tech project · hardware build</div>
+  <h1>Lipid Monitor Perfboard</h1>
+  <p class="lede">The perfboard version of the breadboard prototype, built from the final circuit schematic (Rev 1.0). Everything is placed on a 2.54 mm grid with hole-by-hole coordinates, so it can be soldered straight from this sheet.</p>
+  <div class="specs">
+    <span>Controller <b>WEMOS LOLIN D32</b></span>
+    <span>Grid <b>34 × 29 holes</b> (≈ 87 × 74 mm)</span>
+    <span>Cut from <b>9 × 15 cm FR4 perfboard</b></span>
+    <span>Layout rev <b>A</b> · 28 Oct 2026</span>
+    <span>Team <b>Dhruv Goyal · Rishabh Saxena · Aaditya</b></span>
+  </div>
+</header>
+
+<section>
+  <div class="eyebrow">Read first</div>
+  <h2>What changes from the breadboard</h2>
+  <div class="changes">
+    <div class="change"><h3>D32 sits on sockets</h3><p>Two 1×16 female headers, 9 holes apart. The board plugs in and out, so a damaged D32 can be swapped without desoldering anything.</p></div>
+    <div class="change"><h3>Power rails are bare wire</h3><p>GND runs around the edge of the board, with 3V3 along the sensor row and 5V along the bottom. These rails are tinned copper on the solder side. Signal wires are insulated, so they can cross the rails.</p></div>
+    <div class="change"><h3>One added diode</h3><p>D1 (1N5819) feeds the buck's 5 V into the D32's USB pin. It stops the battery from back-feeding your laptop when you flash firmware with the switch on.</p></div>
+    <div class="change"><h3>Decoupling at the sensors</h3><p>A 100 µF capacitor plus a 100 nF capacitor on each sensor sit right next to the sensor sockets. They absorb the current spikes from the MAX30105 LEDs that caused brownouts on the breadboard.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Layout</div>
+  <h2>Board, hole by hole</h2>
+  <p class="lede">Coordinates read <span class="mono">c</span>olumn then <span class="mono">r</span>ow, counted from the top-left hole on the component side. Flip to the solder side while you wire: that view is mirrored, exactly as the board looks when you turn it over. Click a part to see its pins, or click a net to isolate it.</p>
+  <div class="viewer">
+    <div class="toolbar">
+      <div class="seg" role="group" aria-label="Board side">
+        <button id="v-top" type="button" aria-pressed="true">Component side</button>
+        <button id="v-bot" type="button" aria-pressed="false">Solder side (flipped)</button>
+      </div>
+      <label class="tog"><input id="t-labels" type="checkbox" checked> Pin labels</label>
+      <label class="tog"><input id="t-grid" type="checkbox" checked> Every-5 grid marks</label>
+    </div>
+    <div class="board-scroll"><svg id="board" role="img" aria-label="Perfboard layout drawing"></svg></div>
+    <div class="key" style="padding: 0 14px 12px;">
+      <span><svg width="34" height="10"><line x1="2" y1="5" x2="32" y2="5" stroke="#4a4f55" stroke-width="7" stroke-linecap="round"/><line x1="2" y1="5" x2="32" y2="5" stroke="#d9dde1" stroke-width="3.5" stroke-linecap="round"/></svg>Bare tinned wire, soldered at every hole it passes</span>
+      <span><svg width="34" height="10"><line x1="2" y1="5" x2="32" y2="5" stroke="#1f6fe0" stroke-width="4" stroke-linecap="round"/></svg>Insulated wire, soldered only at its two ends</span>
+      <span><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="none" stroke="#e05cc4" stroke-width="2.5" stroke-dasharray="2 2"/></svg>Tie point (wire ends joined on a free pad)</span>
+    </div>
+    <div class="legend" id="legend"></div>
+    <div class="info" id="info"><span class="lede">Nothing selected. Click a part or a net above.</span></div>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Wiring</div>
+  <h2>Wire list</h2>
+  <p class="lede">Every connection on the board, grouped by net. Cut lengths include about 6 mm of slack for stripping insulated wire. Bare runs are soldered at every hole along the path. Insulated runs are soldered only at their two ends.</p>
+  <div class="tbl-wrap"><table id="wires"><thead><tr><th>ID</th><th>Net</th><th>Type</th><th>Route (col·row)</th><th>Cut</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section>
+  <div class="eyebrow">Parts</div>
+  <h2>Parts on this board</h2>
+  <div class="tbl-wrap"><table id="parts"><thead><tr><th>Ref</th><th>Part</th><th>Holes</th><th>Note</th></tr></thead><tbody></tbody></table></div>
+  <p class="lede">Also needed: 22 AWG tinned copper wire for the rails; 24 AWG solid-core insulated wire in red, blue, green, magenta, purple and brown, to match the schematic's colour code; and four M3 standoffs in the corner holes.</p>
+</section>
+
+<section class="chain">
+  <div class="eyebrow">Off-board</div>
+  <h2>What plugs into the board</h2>
+  <div class="flow">
+    <span class="node">2S Li-ion pack<small>7.4 V, BMS inside</small></span><span class="arr">→</span>
+    <span class="node">Rocker switch<small>master ON/OFF</small></span><span class="arr">→</span>
+    <span class="node">LM2596 buck<small>set to 5.2 V first</small></span><span class="arr">→</span>
+    <span class="node here">J1 screw terminal<small>c4 r25 = +, c4 r27 = −</small></span>
+  </div>
+  <div class="flow">
+    <span class="node">2S 8.4 V charger<small>Type-C module</small></span><span class="arr">→</span>
+    <span class="node">Battery pack<small>charge with the switch off</small></span>
+  </div>
+  <div class="flow">
+    <span class="node here">J4 header<small>GND · +5V · L_IN</small></span><span class="arr">→</span>
+    <span class="node">PAM8403 board<small>power −/+ and input G/L</small></span><span class="arr">→</span>
+    <span class="node">8 Ω speaker<small>across L+ and L−; never to GND</small></span>
+  </div>
+  <div class="flow">
+    <span class="node here">J2 / J3 sockets</span><span class="arr">→</span>
+    <span class="node">MAX30105 / GY-906<small>plug in directly, or use a 10–15 cm cable to the finger aperture</small></span>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Build</div>
+  <h2>Soldering order</h2>
+  <p class="progress" id="p-build"></p>
+  <ol class="steps" id="build">
+    <li><label class="chk"><input type="checkbox" id="b1"><span class="t">Cut and mark the board</span></label><span class="d">Cut a 34 × 29 hole piece, or keep the full 9 × 15 cm board and use the spare area to mount the LM2596 and the PAM8403. Mark c1 r1 with a marker on both faces.</span></li>
+    <li><label class="chk"><input type="checkbox" id="b2"><span class="t">D32 sockets, using the D32 as a jig</span></label><span class="d">Plug both 1×16 female headers onto the D32, set the D32 into c20 and c29 (rows 10–25, antenna toward row 1), and tack the four corner pins. Pull the D32 out, then solder the rest.</span></li>
+    <li><label class="chk"><input type="checkbox" id="b3"><span class="t">Other connectors</span></label><span class="d">J2 (5-pin female), J3 (4-pin female), J4 (3-pin male), J1 (screw terminal, wire entry toward the left edge).</span></li>
+    <li><label class="chk"><input type="checkbox" id="b4"><span class="t">Low parts: D1, R3, then R1 and R2</span></label><span class="d">D1's band goes toward c17, the D32 side. R1 and R2 stand upright, with the body over the 3V3 rail hole.</span></li>
+    <li><label class="chk"><input type="checkbox" id="b5"><span class="t">Capacitors and buttons</span></label><span class="d">Check polarity on C1, C3 and C6 (the stripe marks −). C3's − leg goes in c17 r5 and its + leg in c18 r5. These two pads are on different rails, so keep them apart. Seat SW1 and SW2 flat.</span></li>
+    <li><label class="chk"><input type="checkbox" id="b6"><span class="t">Bare rails on the solder side</span></label><span class="d">Start with the GND perimeter, then 3V3, 5V, and the short bridges. Solder the wire at every hole it passes, so it can't lift off.</span></li>
+    <li><label class="chk"><input type="checkbox" id="b7"><span class="t">Insulated signal wires</span></label><span class="d">I2C first (W1–W8), then the buttons and audio (W9–W11). At a tie point, strip about 3 mm from each wire end and solder the ends together onto the pad.</span></li>
+    <li><label class="chk"><input type="checkbox" id="b8"><span class="t">Inspect and clean</span></label><span class="d">Use a loupe and IPA to check for solder whiskers between neighbouring pads. Look hardest at the D32 sockets, at the GND rail on row 2 right under the sensor sockets, and at the two spots where rails of different nets end side by side: c17/c18 r5 and c32/c33 r5.</span></li>
+  </ol>
+</section>
+
+<section>
+  <div class="eyebrow">Bring-up</div>
+  <h2>Tests before full power-up</h2>
+  <p class="lede">Do these in order. Each step adds one thing, so a fault always points at the last thing you added.</p>
+  <p class="progress" id="p-test"></p>
+  <ol class="steps" id="tests">
+    <li><label class="chk"><input type="checkbox" id="t1"><span class="t">Unpowered, nothing plugged in: continuity</span></label><span class="d">GND–5V, GND–3V3 and 5V–3V3 must not beep. If the meter beeps briefly and then climbs, that is the capacitors charging, which is fine. Every GND pad should beep to J1 −.</span></li>
+    <li><label class="chk"><input type="checkbox" id="t2"><span class="t">Diode check on D1</span></label><span class="d">Red probe on c13 r24 and black on c17 r24 should read 0.15–0.35 V. Reversed, the meter should read OL.</span></li>
+    <li><label class="chk"><input type="checkbox" id="t3"><span class="t">Set the buck, then power J1 with the D32 out</span></label><span class="d">Adjust the LM2596 to 5.2 V on its own, then connect it. Expect 5.2 V at J4's +5V pin, about 4.85 V at c20 r24 (the USB pin socket), and 0 V on the 3V3 rail.</span></li>
+    <li><label class="chk"><input type="checkbox" id="t4"><span class="t">Plug in the D32, sensors still out</span></label><span class="d">The 3V3 rail should read 3.25–3.35 V. Flash a blink sketch over USB while battery power is on; D1 protects the laptop.</span></li>
+    <li><label class="chk"><input type="checkbox" id="t5"><span class="t">Sensors in: I2C scan</span></label><span class="d">The scan should find exactly 0x57 (MAX30105) and 0x5A (MLX90614) on SDA 21 / SCL 22.</span></li>
+    <li><label class="chk"><input type="checkbox" id="t6"><span class="t">Buttons and speaker</span></label><span class="d">GPIO27 and GPIO12 should read LOW when pressed (INPUT_PULLUP). A tone on GPIO14 should be clean through the speaker. If it is harsh, see the audio note under Watch-outs.</span></li>
+    <li><label class="chk"><input type="checkbox" id="t7"><span class="t">Full firmware</span></label><span class="d">Join SSID Lipid-Health-Monitor, open 192.168.4.1 and run a test. Watch for resets when the LEDs fire; there should be none now.</span></li>
+  </ol>
+</section>
+
+<section>
+  <div class="eyebrow">Watch-outs</div>
+  <h2>Things that will bite</h2>
+  <div class="watch">
+    <div class="w"><b>Only for the LOLIN D32</b><p>This layout uses the LOLIN D32 header order from Wemos's v1.0.0 schematic. The team has confirmed the D32 is the board in use. The schematic title block still says "LOLIN32" and the BOM still lists a LOLIN32 Lite, so correct both to read LOLIN D32. A LOLIN32 Lite will not fit this layout: its headers are different and it does not bring out GPIO21.</p></div>
+    <div class="w"><b>"VIN (5V IN)" is the pin printed USB</b><p>The D32 has no separate VIN pin. 5 V enters on the pin printed USB (JP1 pin 15), then passes through the board's own Schottky diode to its 3.3 V regulator. Because of D1, plugging in USB alone powers the D32 and the sensors but not the amplifier, so the device is silent until the battery switch is on.</p></div>
+    <div class="w"><b>GPIO12 is a boot strapping pin</b><p>If it is pulled HIGH at reset, the ESP32 sets its flash to 1.8 V and will not boot. The SELECT button only ever pulls it LOW, which is safe. Never add an external pull-up resistor on this line.</p></div>
+    <div class="w"><b>Leave the D32's battery connector empty</b><p>Its onboard charger runs from the same USB pin, so it would try to charge any cell you plug in there.</p></div>
+    <div class="w"><b>Speaker outputs are bridge-tied</b><p>Connect the speaker straight across L+ and L− on the PAM8403. Tying L− to ground shorts the amplifier.</p></div>
+    <div class="w"><b>Audio level</b><p>A 3.3 V square wave through 1 kΩ drives the PAM8403 hard. If the beeps sound distorted, change R3 to 4.7–10 kΩ. It forms a divider with the amplifier's input.</p></div>
+    <div class="w"><b>Stacked I2C pull-ups</b><p>Both breakouts usually carry their own pull-ups, and R1 and R2 add to them. If the scan is flaky, switch the power off and measure SDA to 3V3: anything below about 1.5 kΩ is too strong, so leave R1 and R2 out.</p></div>
+    <div class="w"><b>Sensor mounting</b><p>J2 and J3 accept the breakouts directly, and they stand upright. The MAX30105 has to be held still, so a short cable to the 3D-printed finger aperture is the better build. Keep it under 20 cm at 100 kHz.</p></div>
+  </div>
+</section>
+
+<footer>
+  <span>Sources: final circuit schematic Rev 1.0 (Goyal &amp; Saxena), Equipment BOM, and the prototype photo from the mid-evaluation deck. D32 header order and dimensions come from the <a href="https://www.wemos.cc/en/latest/d32/d32.html">Wemos LOLIN D32 documentation</a> (schematic and dimension drawing, v1.0.0).</span>
+  <span>Checklist ticks are saved in this browser only.</span>
+</footer>
+
+</div>
+
+<script>
+/*DATA*/
+const W = 34, H = 29;
+const NETS = {
+  GND:    { name: "GND",       color: "#26292d", desc: "Common ground" },
+  V33:    { name: "3V3",       color: "#d62828", desc: "3.3 V from the D32 regulator" },
+  V5:     { name: "5V",        color: "#e08a00", desc: "5 V from the LM2596 via J1" },
+  VBUS:   { name: "VBUS",      color: "#a8741a", desc: "D1 cathode to the D32 USB pin" },
+  SDA:    { name: "SDA",       color: "#1f6fe0", desc: "I2C data, GPIO21" },
+  SCL:    { name: "SCL",       color: "#16a34a", desc: "I2C clock, GPIO22" },
+  PWM:    { name: "GPIO14",    color: "#e05cc4", desc: "Audio PWM, ahead of R3" },
+  AUD:    { name: "L_IN",      color: "#a3127a", desc: "Audio after R3, into the PAM8403" },
+  START:  { name: "START",     color: "#7b3fe4", desc: "GPIO27, active LOW" },
+  SELECT: { name: "SELECT",    color: "#8a4b1f", desc: "GPIO12, active LOW" }
+};
+const JP1 = ["3V3","RST","VP","VN","IO34","IO32","IO33","IO25","IO26","IO27","IO14","IO12","IO13","EN","USB","BAT"];
+const JP2 = ["GND","IO23","IO22","TX","RX","IO21","IO19","IO18","IO5","IO17","IO16","IO4","IO0","IO2","IO15","GND"];
+const JP1NET = { "3V3": "V33", "IO27": "START", "IO14": "PWM", "IO12": "SELECT", "USB": "VBUS" };
+const JP2NET = { "GND": "GND", "IO22": "SCL", "IO21": "SDA" };
+
+const PARTS = [
+  { ref: "U1", type: "d32", name: "WEMOS LOLIN D32", value: "on 2× 1×16 female headers",
+    note: "Antenna toward row 1, USB toward the bottom edge. JP1 (3V…BAT) on c20, JP2 (GND…GND) on c29.",
+    pins: [...JP1.map((l, i) => ({ x: 20, y: 10 + i, l, net: JP1NET[l] || null })),
+           ...JP2.map((l, i) => ({ x: 29, y: 10 + i, l, net: JP2NET[l] || null }))] },
+  { ref: "J1", type: "terminal", name: "Screw terminal, 2-pin", value: "5.08 mm pitch", note: "5 V in from the LM2596 output",
+    pins: [{ x: 4, y: 25, l: "+5V", net: "V5" }, { x: 4, y: 27, l: "GND", net: "GND" }] },
+  { ref: "J2", type: "female", name: "MAX30105 socket", value: "1×5 female header", note: "Pin order matches the purple breakout: VCC GND SCL SDA INT. INT is not used.",
+    pins: [{ x: 21, y: 3, l: "VIN", net: "V33" }, { x: 22, y: 3, l: "GND", net: "GND" }, { x: 23, y: 3, l: "SCL", net: "SCL" }, { x: 24, y: 3, l: "SDA", net: "SDA" }, { x: 25, y: 3, l: "INT", net: null }] },
+  { ref: "J3", type: "female", name: "MLX90614 socket", value: "1×4 female header", note: "GY-906 pin order: VIN GND SCL SDA",
+    pins: [{ x: 28, y: 3, l: "VIN", net: "V33" }, { x: 29, y: 3, l: "GND", net: "GND" }, { x: 30, y: 3, l: "SCL", net: "SCL" }, { x: 31, y: 3, l: "SDA", net: "SDA" }] },
+  { ref: "J4", type: "male", name: "PAM8403 header", value: "1×3 male header", note: "Dupont leads to the amplifier's power −/+ and its L input. The input G is common with power − on the module.",
+    pins: [{ x: 3, y: 22, l: "GND", net: "GND" }, { x: 4, y: 22, l: "+5V", net: "V5" }, { x: 5, y: 22, l: "L_IN", net: "AUD" }] },
+  { ref: "SW1", type: "tact", name: "START button", value: "6×6 mm tactile", note: "Uses diagonal legs, which are always switched whichever way the button is rotated",
+    pins: [{ x: 4, y: 10, l: "GND", net: "GND" }, { x: 7, y: 12, l: "IO27", net: "START" }, { x: 7, y: 10, l: "—", net: null }, { x: 4, y: 12, l: "—", net: null }] },
+  { ref: "SW2", type: "tact", name: "SELECT button", value: "6×6 mm tactile", note: "Uses diagonal legs, which are always switched whichever way the button is rotated",
+    pins: [{ x: 4, y: 14, l: "GND", net: "GND" }, { x: 7, y: 16, l: "IO12", net: "SELECT" }, { x: 7, y: 14, l: "—", net: null }, { x: 4, y: 16, l: "—", net: null }] },
+  { ref: "D1", type: "diode", name: "Schottky diode", value: "1N5819", note: "Band (cathode) toward c17. Blocks back-feed into USB.",
+    pins: [{ x: 13, y: 24, l: "A", net: "V5" }, { x: 17, y: 24, l: "K", net: "VBUS" }] },
+  { ref: "R1", type: "standR", name: "SDA pull-up", value: "4.7 kΩ ¼ W", note: "Stands upright with the body over the 3V3 hole. Optional, see Watch-outs.",
+    pins: [{ x: 25, y: 5, l: "3V3", net: "V33" }, { x: 25, y: 7, l: "SDA", net: "SDA" }] },
+  { ref: "R2", type: "standR", name: "SCL pull-up", value: "4.7 kΩ ¼ W", note: "Stands upright with the body over the 3V3 hole. Optional, see Watch-outs.",
+    pins: [{ x: 27, y: 5, l: "3V3", net: "V33" }, { x: 27, y: 8, l: "SCL", net: "SCL" }] },
+  { ref: "R3", type: "axialR", name: "Audio series resistor", value: "1 kΩ ¼ W", note: "Damps the PWM edge and suppresses hum. Raise it to 4.7–10 kΩ if the audio is too loud.",
+    pins: [{ x: 19, y: 20, l: "IO14", net: "PWM" }, { x: 15, y: 20, l: "L_IN", net: "AUD" }] },
+  { ref: "C1", type: "elec", name: "5V input bulk", value: "100 µF 16 V", note: "Stripe (−) toward row 27",
+    pins: [{ x: 7, y: 25, l: "+", net: "V5" }, { x: 7, y: 27, l: "−", net: "GND" }] },
+  { ref: "C2", type: "mlcc", name: "5V decoupling", value: "100 nF", note: "",
+    pins: [{ x: 9, y: 25, l: "", net: "V5" }, { x: 9, y: 27, l: "", net: "GND" }] },
+  { ref: "C6", type: "elec", name: "Amplifier bulk", value: "100 µF 16 V", note: "Covers the PAM8403's current bursts. Stripe (−) toward row 27.",
+    pins: [{ x: 11, y: 25, l: "+", net: "V5" }, { x: 11, y: 27, l: "−", net: "GND" }] },
+  { ref: "C3", type: "elec", name: "3V3 bulk", value: "100 µF 16 V", note: "− leg in c17 and + leg in c18, on two different rails, so keep the pads apart",
+    pins: [{ x: 18, y: 5, l: "+", net: "V33" }, { x: 17, y: 5, l: "−", net: "GND" }] },
+  { ref: "C4", type: "mlcc", name: "MAX30105 decoupling", value: "100 nF", note: "Right beside J2",
+    pins: [{ x: 26, y: 5, l: "", net: "V33" }, { x: 26, y: 2, l: "", net: "GND" }] },
+  { ref: "C5", type: "mlcc", name: "MLX90614 decoupling", value: "100 nF", note: "Right beside J3",
+    pins: [{ x: 32, y: 5, l: "", net: "V33" }, { x: 32, y: 2, l: "", net: "GND" }] }
+];
+
+const TIES = [ { x: 30, y: 8, net: "SCL" }, { x: 31, y: 7, net: "SDA" } ];
+
+const WIRES = [
+  // bare: soldered at every hole along the path
+  { id: "G1",  net: "GND", bare: true, pts: [[17,2],[33,2]], what: "Top GND rail" },
+  { id: "G2",  net: "GND", bare: true, pts: [[17,2],[17,5]], what: "GND stub to C3 −" },
+  { id: "G3",  net: "GND", bare: true, pts: [[33,2],[33,27]], what: "Right GND rail" },
+  { id: "G4",  net: "GND", bare: true, pts: [[2,27],[33,27]], what: "Bottom GND rail" },
+  { id: "G5",  net: "GND", bare: true, pts: [[2,10],[2,27]], what: "Left GND rail" },
+  { id: "G6",  net: "GND", bare: true, pts: [[29,10],[33,10]], what: "D32 GND (top) to rail" },
+  { id: "G7",  net: "GND", bare: true, pts: [[29,25],[29,27]], what: "D32 GND (bottom) to rail" },
+  { id: "G8",  net: "GND", bare: true, pts: [[22,3],[22,2]], what: "J2 GND" },
+  { id: "G9",  net: "GND", bare: true, pts: [[29,3],[29,2]], what: "J3 GND" },
+  { id: "G10", net: "GND", bare: true, pts: [[4,10],[2,10]], what: "SW1 GND" },
+  { id: "G11", net: "GND", bare: true, pts: [[4,14],[2,14]], what: "SW2 GND" },
+  { id: "G12", net: "GND", bare: true, pts: [[3,22],[2,22]], what: "J4 GND" },
+  { id: "P1",  net: "V33", bare: true, pts: [[18,5],[32,5]], what: "3V3 rail" },
+  { id: "P2",  net: "V33", bare: true, pts: [[20,5],[20,10]], what: "D32 3V pin to rail" },
+  { id: "P3",  net: "V33", bare: true, pts: [[21,3],[21,5]], what: "J2 VIN" },
+  { id: "P4",  net: "V33", bare: true, pts: [[28,3],[28,5]], what: "J3 VIN" },
+  { id: "F1",  net: "V5",  bare: true, pts: [[4,25],[13,25]], what: "5V rail" },
+  { id: "F2",  net: "V5",  bare: true, pts: [[4,22],[4,25]], what: "J4 +5V" },
+  { id: "F3",  net: "V5",  bare: true, pts: [[13,24],[13,25]], what: "D1 anode" },
+  { id: "V1",  net: "VBUS",bare: true, pts: [[17,24],[20,24]], what: "D1 cathode to the D32 USB pin" },
+  { id: "B1",  net: "PWM", bare: true, pts: [[19,20],[20,20]], what: "R3 to GPIO14" },
+  // insulated: soldered at the two ends only
+  { id: "W1",  net: "SCL", pts: [[29,12],[30,12],[30,8]], what: "GPIO22 to SCL tie point" },
+  { id: "W2",  net: "SCL", pts: [[30,8],[30,3]], what: "Tie point to J3 SCL" },
+  { id: "W3",  net: "SCL", pts: [[30,8],[27,8]], what: "Tie point to R2" },
+  { id: "W4",  net: "SCL", pts: [[27,8],[23,8],[23,3]], what: "R2 to J2 SCL" },
+  { id: "W5",  net: "SDA", pts: [[29,15],[31,15],[31,7]], what: "GPIO21 to SDA tie point" },
+  { id: "W6",  net: "SDA", pts: [[31,7],[31,3]], what: "Tie point to J3 SDA" },
+  { id: "W7",  net: "SDA", pts: [[31,7],[25,7]], what: "Tie point to R1 (crosses W2)" },
+  { id: "W8",  net: "SDA", pts: [[25,7],[24,7],[24,3]], what: "R1 to J2 SDA" },
+  { id: "W9",  net: "START",  pts: [[7,12],[9,12],[9,19],[20,19]], what: "SW1 to GPIO27" },
+  { id: "W10", net: "SELECT", pts: [[7,16],[8,16],[8,21],[20,21]], what: "SW2 to GPIO12" },
+  { id: "W11", net: "AUD",    pts: [[15,20],[11,20],[11,22],[5,22]], what: "R3 to J4 L_IN (crosses W10)" }
+];
+/*END*/
+
+const P = 22, M = 36;
+let view = "top", focus = null, selected = null;
+const svg = document.getElementById("board");
+const X = x => view === "top" ? M + (x - 0.5) * P : M + (W - x + 0.5) * P;
+const Y = y => M + (y - 0.5) * P;
+const BOARD = "#e6ddba", BOARD_EDGE = "#b9ab79", PAD = "#c4c9ce", PAD_RING = "#8d949b", HOLE = "#3a3326";
+const pathOf = pts => pts.map(([x, y], i) => (i ? "L" : "M") + X(x).toFixed(1) + " " + Y(y).toFixed(1)).join(" ");
+const segLen = pts => pts.slice(1).reduce((s, p, i) => s + Math.abs(p[0] - pts[i][0]) + Math.abs(p[1] - pts[i][1]), 0);
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+
+function partBody(p, top) {
+  const pin = p.pins, o = top ? 1 : 0.0;
+  const st = top ? "" : ` fill="none" stroke="#5b4e2c" stroke-width="1" stroke-dasharray="3 3"`;
+  let s = "";
+  if (p.type === "d32") {
+    const x1 = Math.min(X(19.5), X(29.5)), x2 = Math.max(X(19.5), X(29.5));
+    const y1 = Y(6.4), y2 = Y(28.8);
+    s += top ? `<rect x="${x1}" y="${y1}" width="${x2 - x1}" height="${y2 - y1}" rx="6" fill="#16191d" fill-opacity=".78" stroke="#000" />`
+             : `<rect x="${x1}" y="${y1}" width="${x2 - x1}" height="${y2 - y1}" rx="6"${st} />`;
+    if (top) {
+      const mx1 = Math.min(X(21.4), X(27.6)), mx2 = Math.max(X(21.4), X(27.6));
+      s += `<rect x="${mx1}" y="${Y(7.2)}" width="${mx2 - mx1}" height="${Y(13.2) - Y(7.2)}" rx="2" fill="#aab0b6" fill-opacity=".55" />`;
+      const ux1 = Math.min(X(23.4), X(25.6)), ux2 = Math.max(X(23.4), X(25.6));
+      s += `<rect x="${ux1}" y="${Y(27.6)}" width="${ux2 - ux1}" height="${Y(29.1) - Y(27.6)}" rx="1.5" fill="#aab0b6" fill-opacity=".7" />`;
+    }
+    const cx = (X(20) + X(29)) / 2;
+    s += `<text x="${cx}" y="${Y(17.2)}" text-anchor="middle" font-size="12" font-weight="500" fill="${top ? "#e8ecef" : "#5b4e2c"}">LOLIN D32</text>`;
+    s += `<text x="${cx}" y="${Y(28.2)}" text-anchor="middle" font-size="8.5" fill="${top ? "#e8ecef" : "#5b4e2c"}">USB</text>`;
+    s += `<text x="${cx}" y="${Y(8.2)}" text-anchor="middle" font-size="8.5" fill="${top ? "#2a2f34" : "#5b4e2c"}">ESP32 module</text>`;
+    return s;
+  }
+  const xs = pin.map(q => X(q.x)), ys = pin.map(q => Y(q.y));
+  const minx = Math.min(...xs), maxx = Math.max(...xs), miny = Math.min(...ys), maxy = Math.max(...ys);
+  const h = P / 2;
+  if (p.type === "female" || p.type === "male") {
+    s += `<rect x="${minx - h + 1}" y="${miny - h + 1}" width="${maxx - minx + P - 2}" height="${P - 2}" rx="2" ${top ? `fill="${p.type === "female" ? "#1d1f22" : "#33363a"}"` : st} />`;
+  } else if (p.type === "terminal") {
+    s += `<rect x="${Math.min(X(2.6), X(5.4))}" y="${Y(23.9)}" width="${Math.abs(X(5.4) - X(2.6))}" height="${Y(28.1) - Y(23.9)}" rx="2" ${top ? `fill="#2d74c4"` : st} />`;
+    if (top) for (const yy of [25, 27]) s += `<rect x="${Math.min(X(2.7), X(3.5))}" y="${Y(yy) - 5}" width="${Math.abs(X(3.5) - X(2.7))}" height="10" fill="#1a4f8c" />`;
+  } else if (p.type === "tact") {
+    const cx = (minx + maxx) / 2, cy = (miny + maxy) / 2, half = 1.2 * P;
+    s += `<rect x="${cx - half}" y="${cy - half}" width="${2 * half}" height="${2 * half}" rx="2" ${top ? `fill="#2b2d31"` : st} />`;
+    if (top) s += `<circle cx="${cx}" cy="${cy}" r="${0.62 * P}" fill="#53575d" />`;
+    const a = pin[0], b = pin[1];
+    s += `<line x1="${X(a.x)}" y1="${Y(a.y)}" x2="${X(b.x)}" y2="${Y(b.y)}" stroke="${top ? "#f2e7c0" : "#5b4e2c"}" stroke-width="1" stroke-dasharray="2 3" />`;
+  } else if (p.type === "diode" || p.type === "axialR") {
+    const a = pin[0], b = pin[1];
+    const x1 = X(a.x), x2 = X(b.x), y = Y(a.y);
+    const len = p.type === "diode" ? 2.1 * P : 2.5 * P, th = p.type === "diode" ? 1.05 * P : 0.95 * P;
+    const cx = (x1 + x2) / 2;
+    s += `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#9aa0a6" stroke-width="2" />`;
+    s += `<rect x="${cx - len / 2}" y="${y - th / 2}" width="${len}" height="${th}" rx="${th / 2.4}" ${top ? `fill="${p.type === "diode" ? "#222" : "#4f86c6"}"` : st} />`;
+    if (p.type === "diode" && top) { const bx = x2 > x1 ? cx + len / 2 - 6 : cx - len / 2 + 2; s += `<rect x="${bx}" y="${y - th / 2}" width="4" height="${th}" fill="#d9dde1" />`; }
+    if (p.type === "axialR" && top) for (const [d, c] of [[-0.3, "#8b4513"], [-0.1, "#000"], [0.1, "#d62828"], [0.32, "#c9a227"]]) s += `<rect x="${cx + d * len - 1.5}" y="${y - th / 2}" width="3" height="${th}" fill="${c}" />`;
+  } else if (p.type === "standR") {
+    const a = pin[0], b = pin[1];
+    s += `<line x1="${X(a.x)}" y1="${Y(a.y)}" x2="${X(b.x)}" y2="${Y(b.y)}" stroke="#9aa0a6" stroke-width="2" />`;
+    s += `<circle cx="${X(a.x)}" cy="${Y(a.y)}" r="${0.5 * P}" ${top ? `fill="#4f86c6" stroke="#2c5a91"` : st} />`;
+  } else if (p.type === "elec") {
+    const cx = (minx + maxx) / 2, cy = (miny + maxy) / 2, r = 1.25 * P;
+    s += `<circle cx="${cx}" cy="${cy}" r="${r}" ${top ? `fill="#20364f" stroke="#0f1d2c"` : st} />`;
+    if (top) {
+      const neg = pin[1], nx = X(neg.x), ny = Y(neg.y);
+      const dx = nx - cx, dy = ny - cy, d = Math.hypot(dx, dy) || 1;
+      s += `<circle cx="${cx + dx / d * r * 0.72}" cy="${cy + dy / d * r * 0.72}" r="${r * 0.28}" fill="#c9d2dc" fill-opacity=".85" />`;
+      const pz = pin[0]; s += `<text x="${X(pz.x) + (X(pz.x) >= cx ? 4 : -12)}" y="${Y(pz.y) - 5}" font-size="10" fill="#f2f2f2">+</text>`;
+    }
+  } else if (p.type === "mlcc") {
+    const a = pin[0], b = pin[1];
+    const mx = (X(a.x) + X(b.x)) / 2, my = (Y(a.y) + Y(b.y)) / 2;
+    s += `<line x1="${X(a.x)}" y1="${Y(a.y)}" x2="${X(b.x)}" y2="${Y(b.y)}" stroke="#9aa0a6" stroke-width="2" />`;
+    s += `<rect x="${mx - 0.42 * P}" y="${my - 0.55 * P}" width="${0.84 * P}" height="${1.1 * P}" rx="3" ${top ? `fill="#d9a441" stroke="#9b7020"` : st} />`;
+  }
+  return s;
+}
+
+function refLabel(p) {
+  const pos = {
+    U1: [24.5, 21.5], J1: [4, 23.3], J2: [23, 1.25], J3: [29.5, 1.25], J4: [4, 20.9], SW1: [5.5, 8.6], SW2: [5.5, 17.6],
+    D1: [15, 22.9], R1: [24.2, 6.1], R2: [27.8, 6.1], R3: [17, 18.9], C1: [7, 23.4], C2: [9, 23.4], C6: [11, 23.4],
+    C3: [17.5, 3.4], C4: [26, 1.25], C5: [32, 1.25]
+  }[p.ref];
+  if (!pos) return "";
+  const dark = p.ref === "U1" && view === "top";
+  return `<text x="${X(pos[0])}" y="${Y(pos[1]) + 4}" text-anchor="middle" font-size="10.5" font-weight="600" fill="${dark ? "#f6d58a" : "#4a3d16"}">${p.ref}</text>`;
+}
+
+function render() {
+  const showLabels = document.getElementById("t-labels").checked;
+  const showGrid = document.getElementById("t-grid").checked;
+  const top = view === "top";
+  const w = 2 * M + W * P, h = 2 * M + H * P;
+  svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+  svg.setAttribute("width", w); svg.setAttribute("height", h);
+  const used = new Map();
+  PARTS.forEach(p => p.pins.forEach(q => used.set(q.x + "," + q.y, q.net)));
+  let s = "";
+  // board
+  s += `<rect x="${M - 8}" y="${M - 8}" width="${W * P + 16}" height="${H * P + 16}" rx="6" fill="${BOARD}" stroke="${BOARD_EDGE}" stroke-width="2" />`;
+  // axis numbers
+  for (let x = 1; x <= W; x++) {
+    const strong = x % 5 === 0 || x === 1;
+    if (!strong && x % 1) continue;
+    s += `<text x="${X(x)}" y="${M - 14}" text-anchor="middle" font-size="${strong ? 10 : 8}" fill="var(--muted)" ${strong ? 'font-weight="600"' : 'opacity=".7"'}>${x}</text>`;
+  }
+  for (let y = 1; y <= H; y++) {
+    const strong = y % 5 === 0 || y === 1;
+    s += `<text x="${M - 14}" y="${Y(y) + 3.5}" text-anchor="end" font-size="${strong ? 10 : 8}" fill="var(--muted)" ${strong ? 'font-weight="600"' : 'opacity=".7"'}>${y}</text>`;
+  }
+  s += `<text x="${M + W * P / 2}" y="${h - 8}" text-anchor="middle" font-size="11" fill="var(--muted)">${top ? "COMPONENT SIDE — columns run left to right" : "SOLDER SIDE (board turned over) — columns run right to left"}</text>`;
+  if (showGrid) {
+    for (let x = 5; x <= W; x += 5) s += `<line x1="${X(x)}" y1="${M - 4}" x2="${X(x)}" y2="${M + H * P + 4}" stroke="#a89a63" stroke-width=".7" stroke-dasharray="1 4" />`;
+    for (let y = 5; y <= H; y += 5) s += `<line x1="${M - 4}" y1="${Y(y)}" x2="${M + W * P + 4}" y2="${Y(y)}" stroke="#a89a63" stroke-width=".7" stroke-dasharray="1 4" />`;
+  }
+  // holes
+  for (let x = 1; x <= W; x++) for (let y = 1; y <= H; y++) {
+    s += `<circle cx="${X(x)}" cy="${Y(y)}" r="${P * 0.3}" fill="${PAD}" stroke="${PAD_RING}" stroke-width=".6" /><circle cx="${X(x)}" cy="${Y(y)}" r="${P * 0.12}" fill="${HOLE}" />`;
+  }
+  // corner mounting holes
+  for (const [x, y] of [[1, 1], [W, 1], [1, H], [W, H]]) s += `<circle cx="${X(x)}" cy="${Y(y)}" r="${P * 0.42}" fill="none" stroke="#7d6f3d" stroke-width="1.2" stroke-dasharray="2 2" />`;
+
+  // wiring layer (underneath on component side)
+  const wireOp = top ? 0.38 : 1;
+  let wiring = "";
+  for (const wv of WIRES.filter(q => q.bare)) {
+    wiring += `<g data-net="${wv.net}" data-wire="${wv.id}"><path d="${pathOf(wv.pts)}" fill="none" stroke="${NETS[wv.net].color}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" /><path d="${pathOf(wv.pts)}" fill="none" stroke="#dfe3e7" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" /></g>`;
+  }
+  for (const wv of WIRES.filter(q => !q.bare)) {
+    wiring += `<g data-net="${wv.net}" data-wire="${wv.id}"><path d="${pathOf(wv.pts)}" fill="none" stroke="${BOARD}" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" /><path d="${pathOf(wv.pts)}" fill="none" stroke="${NETS[wv.net].color}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />`;
+    const mid = wv.pts[Math.floor((wv.pts.length - 1) / 2)], nxt = wv.pts[Math.floor((wv.pts.length - 1) / 2) + 1];
+    const lx = (X(mid[0]) + X(nxt[0])) / 2, ly = (Y(mid[1]) + Y(nxt[1])) / 2;
+    if (!top) wiring += `<g><rect x="${lx - 12}" y="${ly - 7}" width="24" height="13" rx="3" fill="#fffdf3" stroke="${NETS[wv.net].color}" /><text x="${lx}" y="${ly + 3.5}" text-anchor="middle" font-size="9" font-weight="600" fill="#2a2a2a">${wv.id}</text></g>`;
+    wiring += `</g>`;
+  }
+  for (const t of TIES) wiring += `<circle data-net="${t.net}" cx="${X(t.x)}" cy="${Y(t.y)}" r="${P * 0.42}" fill="none" stroke="${NETS[t.net].color}" stroke-width="2.4" stroke-dasharray="3 2" />`;
+  const partsLayer = PARTS.map(p => `<g data-part="${p.ref}" tabindex="0" role="button" aria-label="${p.ref} ${esc(p.name)}">${partBody(p, top)}</g>`).join("");
+
+  if (top) s += `<g opacity="${wireOp}">${wiring}</g>` + partsLayer;
+  else s += `<g opacity=".55">${partsLayer}</g>` + wiring;
+
+  // pads of used pins
+  for (const p of PARTS) for (const q of p.pins) {
+    const c = q.net ? NETS[q.net].color : "#8d949b";
+    const sq = (p.type === "d32" || p.type === "female" || p.type === "male") && q === p.pins[0];
+    s += `<g data-net="${q.net || ""}" data-part="${p.ref}">`;
+    s += sq ? `<rect x="${X(q.x) - 6.5}" y="${Y(q.y) - 6.5}" width="13" height="13" fill="${PAD}" stroke="${c}" stroke-width="${q.net ? 2.6 : 1.2}" />`
+            : `<circle cx="${X(q.x)}" cy="${Y(q.y)}" r="${P * 0.32}" fill="${PAD}" stroke="${c}" stroke-width="${q.net ? 2.6 : 1.2}" />`;
+    s += `<circle cx="${X(q.x)}" cy="${Y(q.y)}" r="${P * 0.12}" fill="${HOLE}" /></g>`;
+  }
+  // pin labels
+  if (showLabels) {
+    const d32 = PARTS[0];
+    for (const q of d32.pins) {
+      const left = q.x === 20;
+      const inward = left ? 1 : -1;
+      const tx = X(q.x) + (top ? inward : -inward) * 10;
+      const anchor = (top ? left : !left) ? "start" : "end";
+      const fill = top ? (q.net ? "#ffffff" : "#9aa3ab") : (q.net ? "#2a2414" : "#8a7d52");
+      s += `<text x="${tx}" y="${Y(q.y) + 3}" text-anchor="${anchor}" font-size="8.5" font-weight="${q.net ? 600 : 400}" fill="${fill}">${q.l}</text>`;
+    }
+    for (const p of PARTS.filter(p => p.type === "female" || p.type === "male" || p.type === "terminal")) for (const q of p.pins) {
+      let tx = X(q.x), ty = Y(q.y), anchor = "middle";
+      if (p.type === "female") ty = Y(q.y) + 19;
+      if (p.type === "male") ty = Y(q.y) + 19;
+      if (p.type === "terminal") { tx = X(q.x) + (top ? 14 : -14); ty = Y(q.y) + 3; anchor = top ? "start" : "end"; }
+      s += `<text x="${tx}" y="${ty}" text-anchor="${anchor}" font-size="8.5" font-weight="600" fill="#2a2414">${q.l}</text>`;
+    }
+  }
+  s += PARTS.map(refLabel).join("");
+  svg.innerHTML = s;
+  applyFocus();
+}
+
+function applyFocus() {
+  svg.querySelectorAll("[data-net], [data-part]").forEach(el => el.classList.remove("dim"));
+  if (focus) {
+    svg.querySelectorAll("[data-net]").forEach(el => { if (el.dataset.net !== focus) el.classList.add("dim"); });
+    svg.querySelectorAll("g[data-part]:not([data-net])").forEach(el => el.classList.add("dim"));
+  } else if (selected) {
+    svg.querySelectorAll("[data-part]").forEach(el => { if (el.dataset.part !== selected) el.classList.add("dim"); });
+    svg.querySelectorAll("[data-wire]").forEach(el => el.classList.add("dim"));
+  }
+  document.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c.dataset.net === focus ? "true" : "false"));
+}
+
+function showNet(net) {
+  const n = NETS[net];
+  const pins = [];
+  PARTS.forEach(p => p.pins.forEach(q => { if (q.net === net) pins.push(`${p.ref}.${q.l || "pin"} c${q.x} r${q.y}`); }));
+  const ws = WIRES.filter(w => w.net === net).map(w => w.id).join(", ");
+  document.getElementById("info").innerHTML = `<div><b>${n.name}</b> <span class="lede">· ${esc(n.desc)} · wires ${ws}</span></div><div class="pins">${pins.map(esc).map(t => `<span>${t}</span>`).join("")}</div>`;
+}
+function showPart(ref) {
+  const p = PARTS.find(q => q.ref === ref);
+  const pins = p.pins.filter(q => p.type !== "d32" || q.net).map(q => `${q.l || "pin"} c${q.x} r${q.y}${q.net ? " → " + NETS[q.net].name : ""}`);
+  document.getElementById("info").innerHTML = `<div><b>${p.ref}</b> ${esc(p.name)} <span class="lede">· ${esc(p.value)}</span></div>${p.note ? `<div class="lede">${esc(p.note)}</div>` : ""}<div class="pins">${pins.map(esc).map(t => `<span>${t}</span>`).join("")}</div>`;
+}
+
+// legend
+const legend = document.getElementById("legend");
+legend.innerHTML = Object.entries(NETS).map(([k, n]) => `<button type="button" class="chip" data-net="${k}" aria-pressed="false"><i style="background:${n.color}"></i>${n.name}<span class="k">${WIRES.filter(w => w.net === k).length}</span></button>`).join("");
+legend.addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  focus = focus === b.dataset.net ? null : b.dataset.net; selected = null;
+  if (focus) showNet(focus); else document.getElementById("info").innerHTML = `<span class="lede">Nothing selected. Click a part or a net above.</span>`;
+  applyFocus();
+});
+svg.addEventListener("click", e => {
+  const g = e.target.closest("[data-part]");
+  if (!g) { selected = null; focus = null; applyFocus(); return; }
+  selected = selected === g.dataset.part ? null : g.dataset.part; focus = null;
+  if (selected) showPart(selected); else document.getElementById("info").innerHTML = `<span class="lede">Nothing selected. Click a part or a net above.</span>`;
+  applyFocus();
+});
+svg.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.closest("[data-part]")) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent("click", { bubbles: true })); } });
+for (const [id, v] of [["v-top", "top"], ["v-bot", "bot"]]) document.getElementById(id).addEventListener("click", () => {
+  view = v;
+  document.getElementById("v-top").setAttribute("aria-pressed", v === "top");
+  document.getElementById("v-bot").setAttribute("aria-pressed", v === "bot");
+  try { localStorage.setItem("pb-view", v); } catch (e) {}
+  render();
+});
+document.getElementById("t-labels").addEventListener("change", render);
+document.getElementById("t-grid").addEventListener("change", render);
+try { const v = localStorage.getItem("pb-view"); if (v === "bot") { view = "bot"; document.getElementById("v-top").setAttribute("aria-pressed", "false"); document.getElementById("v-bot").setAttribute("aria-pressed", "true"); } } catch (e) {}
+render();
+
+// wire table
+const fmt = pts => pts.map(([x, y]) => `${x}·${y}`).join(" → ");
+const order = Object.keys(NETS);
+document.querySelector("#wires tbody").innerHTML = [...WIRES].sort((a, b) => order.indexOf(a.net) - order.indexOf(b.net)).map(w => {
+  const mm = Math.round(segLen(w.pts) * 2.54 + (w.bare ? 3 : 6));
+  return `<tr><td class="num">${w.id}</td><td><span class="sw" style="background:${NETS[w.net].color}"></span>${NETS[w.net].name}</td><td><span class="tag ${w.bare ? "bare" : ""}">${w.bare ? "bare" : "insulated"}</span></td><td><span class="mono">${fmt(w.pts)}</span><br><span class="lede" style="font-size:12.5px">${esc(w.what)}</span></td><td class="num">${mm} mm</td></tr>`;
+}).join("");
+
+// parts table
+document.querySelector("#parts tbody").innerHTML = PARTS.map(p => {
+  const holes = p.type === "d32" ? "c20 & c29, r10–r25" : p.pins.map(q => `c${q.x} r${q.y}`).join(", ");
+  return `<tr><td class="num">${p.ref}</td><td>${esc(p.name)}<br><span class="lede" style="font-size:12.5px">${esc(p.value)}</span></td><td class="num" style="white-space:normal">${holes}</td><td style="font-size:13px">${esc(p.note || "")}</td></tr>`;
+}).join("");
+
+// checklists
+function wireChecklist(listId, progId) {
+  const boxes = [...document.querySelectorAll(`#${listId} input[type=checkbox]`)];
+  const upd = () => {
+    boxes.forEach(b => b.closest("li").classList.toggle("done", b.checked));
+    document.getElementById(progId).textContent = `${boxes.filter(b => b.checked).length} of ${boxes.length} done`;
+  };
+  boxes.forEach(b => {
+    try { b.checked = localStorage.getItem("pb-" + b.id) === "1"; } catch (e) {}
+    b.addEventListener("change", () => { try { localStorage.setItem("pb-" + b.id, b.checked ? "1" : "0"); } catch (e) {} upd(); });
+  });
+  upd();
+}
+wireChecklist("build", "p-build");
+wireChecklist("tests", "p-test");
+</script>
